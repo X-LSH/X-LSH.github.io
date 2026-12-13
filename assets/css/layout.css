@@ -181,15 +181,8 @@
 }
 
 /* 分组之间用 gap 而不是 margin：筛选时隐藏整组不会留下空档 */
-#groups {
-  display: flex;
-  flex-direction: column;
-  gap: clamp(40px, 6vw, 68px);
-}
-
-.group[hidden] {
-  display: none;
-}
+/* 所有作品共用一个网格，不再按分类切段 ——
+   章节从整行开始就必然在组内留下空格，取消章节才真正消除空白 */
 
 .group__head {
   display: flex;
@@ -227,13 +220,6 @@
   flex: 1;
   height: 1px;
   background: linear-gradient(90deg, var(--line-strong), var(--line));
-}
-
-.group__count {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: var(--text-dim);
-  font-variant-numeric: tabular-nums;
 }
 
 .grid {

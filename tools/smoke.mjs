@@ -103,21 +103,18 @@ const readCards = `JSON.stringify(Array.from(document.querySelectorAll('.grid > 
     num: a.querySelector('.card__num').textContent.trim(),
     coverH: cover ? Math.round(cover.getBoundingClientRect().height) : 0,
     accent: getComputedStyle(a).getPropertyValue('--accent').trim(),
-    visible: !(li.closest('.group') || li.closest('.feature')).hidden,
+    visible: li.closest('.feature') ? !li.closest('.feature').hidden : !li.hidden,
     width: Math.round(r.width)
   };
 }))`;
 
-const readGroups = `JSON.stringify(Array.from(document.querySelectorAll('.group')).map(function(s){
-  return {
-    key: s.dataset.category,
-    name: (s.querySelector('.group__name') || {}).textContent || '',
-    count: Number((s.querySelector('.group__count') || {}).textContent),
-    cards: s.querySelectorAll('.grid > li').length
-  };
-}))`;
+const readGrid = `JSON.stringify({
+  mainGrids: document.querySelectorAll('#groups > ul.grid').length,
+  groupSections: document.querySelectorAll('.group').length,
+  cardsInGrid: document.querySelectorAll('#groups > ul.grid > li').length
+})`;
 
-const visibleCards = `Array.from(document.querySelectorAll('.grid > li')).filter(function(li){ var sec = li.closest('.group') || li.closest('.feature'); return sec && !sec.hidden; }).length`;
+const visibleCards = `Array.from(document.querySelectorAll('.grid > li')).filter(function(li){ var feat = li.closest('.feature'); return feat ? !feat.hidden : !li.hidden; }).length`;
 
 try {
   await cdp.send("Page.enable");
@@ -206,30 +203,25 @@ try {
     feat ? `卡宽 ${feat.w} 封面 ${feat.coverW}` : "none"
   );
 
-  // 七、分组：数量、标题、组内计数三者一致
-  const groups = JSON.parse(await cdp.eval(readGroups));
-  const groupKeys = expectedSites.reduce((acc, s) => {
-    if (!acc.includes(s.category)) acc.push(s.category);
-    return acc;
-  }, []);
+  // 八、取消分组后：只有一个作品网格，卡片按更新时间倒序
+  const grid = JSON.parse(await cdp.eval(readGrid));
+  check("只有一个作品网格", grid.mainGrids === 1, String(grid.mainGrids));
+  check("不再有分组区块", grid.groupSections === 0, String(grid.groupSections));
   check(
-    "分组数 = 清单的分类数",
-    groups.length === groupKeys.length,
-    `${groups.length} vs ${groupKeys.length}`
+    "网格内卡片数 = 总数 - 特稿",
+    grid.cardsInGrid === expectedSites.length - 1,
+    `${grid.cardsInGrid} vs ${expectedSites.length - 1}`
   );
+
+  const gridOrder = cards.filter((c) => c.num !== "01").map((c) => c.href);
+  const restOrder = expectedSites
+    .filter((s) => s.url !== feat.href)
+    .sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
   check(
-    "分组顺序与清单一致",
-    groups.map((g) => g.key).join(",") === groupKeys.join(","),
-    groups.map((g) => g.key).join(",")
-  );
-  const badGroups = groups.filter(
-    (g) => !g.name || g.count !== g.cards || g.cards === 0
-  );
-  check("每组标题、计数、卡片数一致", badGroups.length === 0, JSON.stringify(badGroups).slice(0, 120));
-  check(
-    "组内卡片数之和 + 特稿 = 总数",
-    groups.reduce((a, g) => a + g.cards, 0) + 1 === expectedSites.length,
-    `${groups.reduce((a, g) => a + g.cards, 0)} + 1 vs ${expectedSites.length}`
+    "网格按更新时间倒序",
+    gridOrder.length === restOrder.length &&
+      gridOrder.every((href, i) => href === restOrder[i].url),
+    `${gridOrder[0]} vs ${restOrder[0] && restOrder[0].url}`
   );
 
   // 八、统计口径
@@ -267,7 +259,6 @@ try {
       await cdp.eval(
         `JSON.stringify({
           visible: ${visibleCards},
-          sections: Array.from(document.querySelectorAll('.group')).filter(function(s){return !s.hidden;}).length,
           pressed: document.querySelector('.filters__btn[data-filter="${cat}"]').getAttribute('aria-pressed'),
           others: Array.from(document.querySelectorAll('.filters__btn')).filter(function(b){return b.dataset.filter!=='${cat}';}).every(function(b){return b.getAttribute('aria-pressed')==='false';})
         })`
@@ -275,8 +266,8 @@ try {
     );
     check(
       `筛选「${cat}」得到 ${n} 件`,
-      state.visible === n && state.sections === 1 && state.pressed === "true" && state.others,
-      `visible=${state.visible} sections=${state.sections} pressed=${state.pressed}`
+      state.visible === n && state.pressed === "true" && state.others,
+      `visible=${state.visible} pressed=${state.pressed}`
     );
   }
 

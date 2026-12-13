@@ -1,15 +1,16 @@
 /* 渲染与筛选。
    页面骨架由 tools/sync.mjs 生成的清单驱动 —— 这里不发任何请求。
-   版式：最新的一件提为特稿，其余按分类切成章节，编号全局连续。 */
+   版式：最新的一件提为特稿横卡，其余作品放进一个统一网格，按更新时间倒序。
+   分类不靠章节标题表达，靠筛选按钮和每张卡片页脚的分类标签。 */
 
 (function () {
   "use strict";
 
   var CAT_META = {
-    tool: { name: "工具", en: "Tools" },
-    atmosphere: { name: "氛围", en: "Atmosphere" },
-    story: { name: "叙事", en: "Narrative" },
-    game: { name: "游戏", en: "Games" }
+    tool: { name: "工具" },
+    atmosphere: { name: "氛围" },
+    story: { name: "叙事" },
+    game: { name: "游戏" }
   };
 
   var data = window.SITES_DATA;
@@ -20,7 +21,7 @@
   var buttons = Array.prototype.slice.call(
     document.querySelectorAll(".filters__btn")
   );
-  var sections = [];
+  var cards = [];
   var featureSite = null;
 
   /* 低频播报：只在点击筛选后说一句，不挂在会频繁变化的区域上 */
@@ -79,40 +80,21 @@
     return item;
   }
 
-  /* 章节标题：特稿与分类共用同一套构造，避免两处样式各自漂移 */
-  function sectionHead(name, en, count) {
+  function sectionHead(name, en) {
     var head = el("h3", "group__head");
     head.appendChild(el("span", "group__name", name));
     if (en) head.appendChild(el("span", "group__en", en));
     var rule = el("span", "group__line");
     rule.setAttribute("aria-hidden", "true");
     head.appendChild(rule);
-    if (count != null) {
-      head.appendChild(el("span", "group__count", String(count)));
-    }
     return head;
-  }
-
-  function buildGroup(key, items, startIndex) {
-    var meta = CAT_META[key] || { name: key, en: "" };
-
-    var section = el("section", "group");
-    section.dataset.category = key;
-    section.appendChild(sectionHead(meta.name, meta.en, items.length));
-
-    var list = el("ul", "grid");
-    items.forEach(function (site, i) {
-      list.appendChild(buildCard(site, startIndex + i));
-    });
-    section.appendChild(list);
-    return section;
   }
 
   function renderFeature(site) {
     featureSite = site;
     featureSection.hidden = false;
     featureSection.dataset.category = site.category;
-    featureSlot.appendChild(sectionHead("最新", "Latest", null));
+    featureSlot.appendChild(sectionHead("最新", "Latest"));
 
     var list = el("ul", "grid grid--feature");
     list.appendChild(buildCard(site, 0, "feature"));
@@ -164,10 +146,10 @@
       if (showFeature) shown += 1;
     }
 
-    sections.forEach(function (section) {
-      var match = key === "all" || section.dataset.category === key;
-      section.hidden = !match;
-      if (match) shown += section.querySelectorAll(".grid > li").length;
+    cards.forEach(function (item) {
+      var match = key === "all" || item.dataset.category === key;
+      item.hidden = !match;
+      if (match) shown += 1;
     });
 
     empty.hidden = shown !== 0 || key === "all";
@@ -196,31 +178,26 @@
     }, null);
     renderFeature(showcase);
 
-    var rest = data.sites.filter(function (s) {
-      return s !== showcase;
-    });
+    /* 没有章节之后，网格用更新时间倒序：最新的先出现。
+       编号 01 已被特稿占用，其余从 02 起连续。 */
+    var rest = data.sites
+      .filter(function (s) {
+        return s !== showcase;
+      })
+      .sort(function (a, b) {
+        return (
+          String(b.updatedAt).localeCompare(String(a.updatedAt)) ||
+          a.id.localeCompare(b.id)
+        );
+      });
 
-    /* sync 已按「分类顺序 + 组内更新时间倒序」排好，这里只顺序切段 */
-    var groups = [];
-    var byKey = {};
-    rest.forEach(function (site) {
-      if (!byKey[site.category]) {
-        byKey[site.category] = { key: site.category, items: [] };
-        groups.push(byKey[site.category]);
-      }
-      byKey[site.category].items.push(site);
+    var list = el("ul", "grid");
+    rest.forEach(function (site, i) {
+      list.appendChild(buildCard(site, i + 1));
     });
+    host.appendChild(list);
 
-    var frag = document.createDocumentFragment();
-    var index = 1; // 01 已被特稿占用
-    groups.forEach(function (g) {
-      if (g.items.length === 0) return;
-      frag.appendChild(buildGroup(g.key, g.items, index));
-      index += g.items.length;
-    });
-    host.appendChild(frag);
-
-    sections = Array.prototype.slice.call(host.querySelectorAll(".group"));
+    cards = Array.prototype.slice.call(list.children);
 
     fillStats(data.sites);
 
