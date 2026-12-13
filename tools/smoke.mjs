@@ -103,7 +103,7 @@ const readCards = `JSON.stringify(Array.from(document.querySelectorAll('.grid > 
     num: a.querySelector('.card__num').textContent.trim(),
     coverH: cover ? Math.round(cover.getBoundingClientRect().height) : 0,
     accent: getComputedStyle(a).getPropertyValue('--accent').trim(),
-    visible: !li.closest('.group').hidden,
+    visible: !(li.closest('.group') || li.closest('.feature')).hidden,
     width: Math.round(r.width)
   };
 }))`;
@@ -111,13 +111,13 @@ const readCards = `JSON.stringify(Array.from(document.querySelectorAll('.grid > 
 const readGroups = `JSON.stringify(Array.from(document.querySelectorAll('.group')).map(function(s){
   return {
     key: s.dataset.category,
-    name: (s.querySelector('.group__name') || {}).textContent || '',
-    count: Number((s.querySelector('.group__count') || {}).textContent),
+    name: (s.querySelector('.section-head__name') || {}).textContent || '',
+    count: Number((s.querySelector('.section-head__count') || {}).textContent),
     cards: s.querySelectorAll('.grid > li').length
   };
 }))`;
 
-const visibleCards = `Array.from(document.querySelectorAll('.grid > li')).filter(function(li){ return !li.closest('.group').hidden; }).length`;
+const visibleCards = `Array.from(document.querySelectorAll('.grid > li')).filter(function(li){ var sec = li.closest('.group') || li.closest('.feature'); return sec && !sec.hidden; }).length`;
 
 try {
   await cdp.send("Page.enable");
@@ -145,9 +145,17 @@ try {
   check("卡片数 = 清单数", cards.length === expectedSites.length, `${cards.length} vs ${expectedSites.length}`);
   check("全部卡片可见", cards.every((c) => c.visible));
 
-  // 三、顺序与链接逐一对应
-  const badOrder = cards.filter((c, i) => c.href !== expectedSites[i].url);
-  check("顺序与清单一致", badOrder.length === 0, badOrder.map((c) => c.href).join(", ").slice(0, 100));
+  // 三、卡片与清单一一对应。特稿被提到最前，所以只校验集合与唯一性
+  const wantHrefs = expectedSites.map((s) => s.url);
+  const gotHrefs = cards.map((c) => c.href);
+  const missing = wantHrefs.filter((h) => !gotHrefs.includes(h));
+  const extra = gotHrefs.filter((h) => !wantHrefs.includes(h));
+  const dup = gotHrefs.filter((h, i) => gotHrefs.indexOf(h) !== i);
+  check(
+    "卡片与清单一一对应",
+    missing.length === 0 && extra.length === 0 && dup.length === 0,
+    `缺 ${missing.length} 多 ${extra.length} 重 ${dup.length}`
+  );
   const badHost = cards.filter((c) => !/^https:\/\/x-lsh\.github\.io\/[a-z0-9-]+\/$/.test(c.href));
   check("链接都是合法站点地址", badHost.length === 0, badHost.map((c) => c.href).join(", ").slice(0, 100));
 
@@ -167,12 +175,38 @@ try {
   const badCover = cards.filter((c) => c.coverH < 100);
   check("封面区高度生效", badCover.length === 0, badCover.map((c) => c.coverH).join(",").slice(0, 80));
 
-  // 六、编号从 01 连续到 N（图录编号是全局的，不按组重置）
-  const wantNums = expectedSites.map((_, i) => String(i + 1).padStart(2, "0"));
-  const badNums = cards.filter((c, i) => c.num !== wantNums[i]);
-  check("图录编号连续", badNums.length === 0, badNums.map((c) => c.num).join(",").slice(0, 80));
+  // 六、编号从 01 连续到 N，不重不漏（特稿占 01）
+  const gotNums = cards.map((c) => c.num).sort();
+  const wantNums = expectedSites.map((_, i) => String(i + 1).padStart(2, "0")).sort();
+  check("图录编号连续无重复", gotNums.join() === wantNums.join(), gotNums.join(","));
 
-  // 七、分组：数量、标题、组内计数三者一致
+  // 七、特稿必须是最近更新的那一件，且横向铺开
+  const newest = expectedSites.reduce(
+    (best, s) => (!best || s.updatedAt > best.updatedAt ? s : best),
+    null
+  );
+  const feat = JSON.parse(
+    await cdp.eval(
+      `JSON.stringify((function(){
+        var a = document.querySelector('.card--feature');
+        if (!a) return null;
+        var r = a.getBoundingClientRect();
+        var c = a.querySelector('.card__cover').getBoundingClientRect();
+        return { href: a.href, w: Math.round(r.width), coverW: Math.round(c.width),
+                 num: a.querySelector('.card__num').textContent.trim() };
+      })())`
+    )
+  );
+  check("特稿存在", Boolean(feat && feat.href), feat ? feat.href : "none");
+  check("特稿是最近更新的作品", feat && feat.href === newest.url, `${feat && feat.href} vs ${newest.url}`);
+  check("特稿编号为 01", feat && feat.num === "01", feat && feat.num);
+  check(
+    "特稿横向铺开（封面不足一半宽）",
+    feat && feat.w > 900 && feat.coverW < feat.w * 0.5,
+    feat ? `卡宽 ${feat.w} 封面 ${feat.coverW}` : "none"
+  );
+
+  // 八、分组：数量、标题、组内计数三者一致
   const groups = JSON.parse(await cdp.eval(readGroups));
   const groupKeys = expectedSites.reduce((acc, s) => {
     if (!acc.includes(s.category)) acc.push(s.category);
@@ -193,11 +227,12 @@ try {
   );
   check("每组标题、计数、卡片数一致", badGroups.length === 0, JSON.stringify(badGroups).slice(0, 120));
   check(
-    "组内卡片数之和 = 总数",
-    groups.reduce((a, g) => a + g.cards, 0) === expectedSites.length
+    "组内卡片数之和 + 特稿 = 总数",
+    groups.reduce((a, g) => a + g.cards, 0) + 1 === expectedSites.length,
+    `${groups.reduce((a, g) => a + g.cards, 0)} + 1 vs ${expectedSites.length}`
   );
 
-  // 八、统计口径
+  // 九、统计口径
   const stats = JSON.parse(
     await cdp.eval(
       `JSON.stringify({
@@ -219,7 +254,7 @@ try {
   check("报头年份已填", /^\d{4}$/.test(stats.buildDate), stats.buildDate);
   check("生成时间已展示", /清单生成于 \d{4}\.\d{2}\.\d{2}/.test(stats.stamp), stats.stamp);
 
-  // 九、筛选真的起作用
+  // 十、筛选真的起作用
   const byCat = expectedSites.reduce((acc, s) => {
     acc[s.category] = (acc[s.category] || 0) + 1;
     return acc;
