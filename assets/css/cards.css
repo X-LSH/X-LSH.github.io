@@ -1,189 +1,179 @@
-/* 卡片层 —— 展墙上的展签
-   每张卡片的彩色只出现在两处：48px 的标记，和悬停时展开的 2px 顶线。
-   其余全部是中性灰阶，避免 12 种主题色互相打架。 */
+/* 封面卡：上半部是给作品留的「墙」，下半部是展签。
+   这一版把颜色正式交给作品 —— 每张卡有一块属于自己的色域，
+   hub 只负责把它框得整齐、压得住。 */
 
-/* 网格里的 li 只负责布局，卡片撑满以对齐行高 */
 .grid > li {
   min-width: 0;
   display: flex;
 }
 
-.card {
-  position: relative;
-  display: grid;
-  grid-template-rows: auto auto 1fr auto;
-  gap: 4px;
-  width: 100%;
-  padding: 22px 22px 18px;
-  background: var(--ink-850);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  isolation: isolate;
-  transition: transform var(--dur) var(--ease),
-    border-color var(--dur) var(--ease), background-color var(--dur) var(--ease);
-}
-
-/* 筛选后隐藏：保持 grid 计算干净 */
 .grid > li[hidden] {
   display: none;
 }
 
-/* 顶部展开线：唯一的动效主角 */
-.card::after {
-  content: "";
-  position: absolute;
-  inset: 0 auto auto 0;
+.card {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
   width: 100%;
-  height: 2px;
-  background: var(--accent, var(--brass));
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 320ms var(--ease);
+  background: var(--ink-850);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  transition: transform var(--dur) var(--ease),
+    border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
 }
 
-/* 角落微光：悬停才出现，且只有 20% 强度 */
-.card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: radial-gradient(
-    120% 90% at 100% 0%,
-    color-mix(in srgb, var(--accent, var(--brass)) 20%, transparent),
-    transparent 62%
-  );
-  opacity: 0;
-  transition: opacity var(--dur) var(--ease);
+/* ── 封面 ───────────────────────────────────────────── */
+.card__cover {
+  position: relative;
+  height: var(--cover-h);
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  /* 三层：斜纹给质感、渐晕给归属、底部暗角把封面压回卡片的重量。
+     渐晕只给 18% —— 给多了 12 种颜色就会互相打架。 */
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.028) 0 1px,
+      transparent 1px 9px
+    ),
+    linear-gradient(180deg, transparent 42%, rgba(0, 0, 0, 0.5)),
+    radial-gradient(
+      120% 115% at 100% 0%,
+      color-mix(in srgb, var(--accent, var(--brass)) 18%, transparent),
+      transparent 58%
+    ),
+    var(--ink-800);
 }
 
-@media (hover: hover) {
-  .card:hover {
-    transform: translateY(-2px);
-    border-color: color-mix(in srgb, var(--accent, var(--brass)) 34%, var(--line-strong));
-    background: var(--ink-800);
-  }
-
-  .card:hover::before {
-    opacity: 1;
-  }
-
-  .card:hover::after {
-    transform: scaleX(1);
-  }
-}
-
-/* 键盘聚焦时给与悬停同等的反馈，否则键盘用户不知道停在哪 */
-.card:focus-visible {
-  border-color: color-mix(in srgb, var(--accent, var(--brass)) 40%, var(--line-field));
-}
-
-.card:focus-visible::after {
-  transform: scaleX(1);
-}
-
-/* ── 标记 ───────────────────────────────────────────── */
+/* 作品标记放大成封面主体，笔触随尺寸变细 */
 .card__glyph {
+  position: absolute;
+  left: 26px;
+  top: 50%;
+  transform: translateY(-50%) scale(1);
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
-  margin-bottom: 14px;
-  border: 1px solid var(--line-strong);
-  border-radius: 12px;
-  background: var(--ink-800);
   color: var(--accent, var(--brass));
-  transition: border-color var(--dur) var(--ease);
-}
-
-.card:hover .card__glyph {
-  border-color: color-mix(in srgb, var(--accent, var(--brass)) 45%, var(--line-strong));
+  transition: transform 420ms var(--ease);
 }
 
 .card__glyph svg {
-  width: 26px;
-  height: 26px;
+  width: 74px;
+  height: 74px;
+  stroke-width: 1.15;
 }
 
-/* 序号：报馆式角标。靠小字号和字距保持克制，而不是靠降低对比度 ——
-   文字一旦低于 4.5:1 就不是「低调」而是「看不见」了。 */
-.card__index {
+/* 出界的巨大序号。压到 13% —— 它的职责是暗示图录顺序，
+   不是和作品名抢注意力；读者要的是作品，不是编号。 */
+.card__num {
   position: absolute;
-  top: 20px;
-  right: 22px;
+  right: -2px;
+  bottom: -10px;
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.1em;
-  color: var(--text-dim);
+  font-size: 72px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  color: var(--accent, var(--brass));
+  opacity: 0.1;
   font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  user-select: none;
+  transition: opacity var(--dur) var(--ease);
 }
 
-/* ── 文本 ───────────────────────────────────────────── */
+/* ── 展签 ───────────────────────────────────────────── */
+.card__body {
+  padding: 18px 22px 0;
+}
+
 .card__name {
-  font-size: var(--step-1);
+  font-size: var(--step-2);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1.4;
+  letter-spacing: -0.015em;
+  line-height: 1.32;
 }
 
 .card__code {
+  margin-top: 5px;
   font-family: var(--font-mono);
   font-size: 0.6875rem;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--text-dim);
 }
 
 .card__desc {
-  margin-top: 10px;
+  margin-top: 12px;
   color: var(--text-mid);
   font-size: var(--step--1);
-  line-height: 1.7;
+  line-height: 1.72;
 }
 
-/* ── 卡片页脚 ───────────────────────────────────────── */
 .card__foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 18px;
-  padding-top: 12px;
+  margin: 18px 22px 0;
+  padding: 12px 0 17px;
   border-top: 1px solid var(--line);
   font-family: var(--font-mono);
   font-size: 0.6875rem;
-  color: var(--text-dim);
   letter-spacing: 0.06em;
+  color: var(--text-dim);
 }
 
 .card__cat {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
 }
 
-/* 分类色点：用中性灰，不用主题色，避免和标记抢 */
 .card__cat::before {
   content: "";
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--accent, var(--brass)) 70%, var(--text-dim));
+  background: var(--accent, var(--brass));
 }
 
 .card__date {
   font-variant-numeric: tabular-nums;
 }
 
-/* 入场：只做一次淡入上浮，不依次延迟（延迟会显得慢） */
+/* ── 交互 ───────────────────────────────────────────── */
+@media (hover: hover) {
+  .card:hover {
+    transform: translateY(-3px);
+    border-color: color-mix(in srgb, var(--accent, var(--brass)) 42%, var(--line-strong));
+    box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.9);
+  }
+
+  .card:hover .card__glyph {
+    transform: translateY(-50%) scale(1.08);
+  }
+
+  .card:hover .card__num {
+    opacity: 0.2;
+  }
+}
+
+.card:focus-visible {
+  border-color: color-mix(in srgb, var(--accent, var(--brass)) 55%, var(--line-field));
+}
+
+/* ── 入场 ───────────────────────────────────────────── */
 .card {
-  animation: card-in 460ms var(--ease) both;
+  animation: card-in 520ms var(--ease) both;
 }
 
 @keyframes card-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -195,42 +185,38 @@
   .card {
     animation: none;
   }
+
+  .card__glyph {
+    transition: none;
+  }
 }
 
-/* 窄屏：单列时 12 张卡要滚很久，所以整体收一档尺寸，
-   描述压到两行 —— 首屏能露出第二张，用户才知道下面还有。 */
+/* ── 窄屏 ───────────────────────────────────────────── */
 @media (max-width: 560px) {
-  .card {
-    padding: 18px 18px 15px;
+  .card__body {
+    padding: 16px 18px 0;
   }
 
   .card__glyph {
-    width: 42px;
-    height: 42px;
-    margin-bottom: 12px;
-    border-radius: 10px;
+    left: 20px;
   }
 
   .card__glyph svg {
-    width: 23px;
-    height: 23px;
+    width: 50px;
+    height: 50px;
   }
 
-  .card__index {
-    top: 16px;
-    right: 18px;
+  .card__num {
+    font-size: 104px;
+    bottom: -30px;
   }
 
-  .card__desc {
-    margin-top: 8px;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+  .card__name {
+    font-size: 1.25rem;
   }
 
   .card__foot {
-    margin-top: 14px;
-    padding-top: 10px;
+    margin: 16px 18px 0;
+    padding-bottom: 15px;
   }
 }

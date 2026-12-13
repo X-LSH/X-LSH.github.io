@@ -1,4 +1,4 @@
-/* 版式层：报头、筛选条、网格、页脚。刻意保持单栏节奏，不留侧边装饰 */
+/* 版式层：报头立骨架 → 分组切章节 → 封面卡承载作品 */
 
 .shell {
   width: min(100% - 40px, var(--shell-max));
@@ -7,77 +7,112 @@
 
 /* ── 报头 ───────────────────────────────────────────── */
 .masthead {
-  padding-block: clamp(64px, 10vw, 128px) clamp(32px, 5vw, 56px);
+  padding-block: clamp(44px, 6.5vw, 84px) clamp(28px, 3.6vw, 48px);
 }
 
-.masthead__eyebrow {
+/* 顶部细行：左品牌、右日期，中间一条会被拉伸的线 */
+.masthead__rule {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 18px;
   font-family: var(--font-mono);
   font-size: var(--step--1);
-  letter-spacing: 0.24em;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--text-dim);
 }
 
-.masthead__eyebrow::after {
+.masthead__rule::after {
   content: "";
   flex: 1;
   height: 1px;
-  background: linear-gradient(90deg, var(--line-strong), transparent);
+  background: var(--line-strong);
+}
+
+/* 主构图：左边巨型标题，右边描边巨数 */
+.masthead__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: clamp(20px, 4vw, 56px);
+  margin-top: clamp(18px, 2.6vw, 30px);
 }
 
 .masthead__title {
-  margin-top: 22px;
-  font-size: var(--step-3);
-  font-weight: 600;
-  line-height: 1.12;
-  letter-spacing: -0.015em;
+  font-size: var(--step-hero);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
 }
 
 .masthead__lede {
-  margin-top: 18px;
-  max-width: 46ch;
+  margin-top: clamp(14px, 2vw, 22px);
+  max-width: 34ch;
   color: var(--text-mid);
   font-size: var(--step-1);
-  line-height: 1.75;
+  line-height: 1.7;
 }
 
-/* 统计条：数字用等宽保证不跳动，标签用弱色退后 */
+/* 巨数：用描边而不是实心，避免和标题抢分量 */
+.masthead__figure {
+  text-align: right;
+  line-height: 0.8;
+}
+
+.masthead__count {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: clamp(5rem, 12vw, 9.5rem);
+  font-weight: 200;
+  letter-spacing: -0.05em;
+  color: var(--brass);
+  font-variant-numeric: tabular-nums;
+}
+
+@supports (-webkit-text-stroke: 1px red) {
+  .masthead__count {
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--brass);
+  }
+}
+
+.masthead__count-label {
+  display: block;
+  margin-top: 14px;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+/* 统计：紧凑一排，不抢标题的戏 */
 .stats {
   display: flex;
   flex-wrap: wrap;
-  gap: 0;
-  margin-top: 40px;
-  padding-top: 20px;
+  gap: 10px 32px;
+  margin-top: clamp(20px, 2.6vw, 30px);
+  padding-top: 14px;
   border-top: 1px solid var(--line);
 }
 
 .stats > div {
-  padding-right: 40px;
-  margin-right: 40px;
-  border-right: 1px solid var(--line);
-}
-
-.stats > div:last-child {
-  padding-right: 0;
-  margin-right: 0;
-  border-right: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
 }
 
 .stats dt {
   font-family: var(--font-mono);
-  font-size: var(--step--1);
-  letter-spacing: 0.14em;
+  font-size: 0.6875rem;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--text-dim);
 }
 
 .stats dd {
-  margin-top: 4px;
   font-family: var(--font-mono);
-  font-size: var(--step-1);
+  font-size: var(--step--1);
   color: var(--text);
   font-variant-numeric: tabular-nums;
 }
@@ -86,9 +121,8 @@
 .filters {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   gap: 8px;
-  padding-block: 8px 28px;
+  padding-block: 4px 34px;
 }
 
 .filters__btn {
@@ -121,7 +155,7 @@
 
 .filters__count {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
   color: var(--text-dim);
   font-variant-numeric: tabular-nums;
 }
@@ -130,14 +164,70 @@
   color: var(--brass);
 }
 
-/* ── 网格 ───────────────────────────────────────────── */
+/* ── 分组：章节标题把 12 件作品切成 4 段 ────────────── */
 .stage {
   padding-bottom: clamp(56px, 8vw, 96px);
 }
 
+/* 分组之间用 gap 而不是 margin：筛选时隐藏整组不会留下空档 */
+#groups {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(40px, 6vw, 68px);
+}
+
+.group[hidden] {
+  display: none;
+}
+
+.group__head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+/* 章节标：一枚铜色短竖线，四个组重复出现形成节奏 */
+.group__head::before {
+  content: "";
+  align-self: center;
+  width: 3px;
+  height: 17px;
+  border-radius: 2px;
+  background: var(--brass);
+}
+
+.group__name {
+  font-size: var(--step-2);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.group__en {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.group__line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--line-strong), var(--line));
+}
+
+.group__count {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(258px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: var(--gap);
 }
 
@@ -151,11 +241,11 @@
 
 /* ── 页脚 ───────────────────────────────────────────── */
 .colophon {
-  padding-block: 28px 56px;
+  padding-block: 26px 56px;
   border-top: 1px solid var(--line);
   display: flex;
   flex-wrap: wrap;
-  gap: 16px 32px;
+  gap: 14px 32px;
   justify-content: space-between;
   color: var(--text-dim);
   font-size: var(--step--1);
@@ -175,29 +265,45 @@
 
 .colophon__note {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.04em;
 }
 
-/* 窄屏：统计条改两列，避免挤压换行 */
+/* ── 断点：先降列数，再把巨数缩成行内标记 ───────────── */
+@media (max-width: 900px) {
+  .masthead__head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 16px;
+  }
+
+  /* 巨数独立成行会把卡片全推下折叠线，缩到标题旁边当标记 */
+  .masthead__count {
+    font-size: clamp(2.25rem, 8vw, 3.25rem);
+    -webkit-text-stroke-width: 1px;
+  }
+
+  .masthead__count-label {
+    margin-top: 4px;
+    font-size: 0.5625rem;
+    letter-spacing: 0.2em;
+  }
+}
+
 @media (max-width: 560px) {
   .shell {
     width: calc(100% - 32px);
   }
 
-  .stats {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
-  }
-
-  .stats > div {
-    padding-right: 0;
-    margin-right: 0;
-    border-right: 0;
-  }
-
   .grid {
     grid-template-columns: 1fr;
+  }
+
+  .masthead__lede {
+    max-width: none;
+  }
+
+  .stats {
+    gap: 8px 20px;
   }
 }

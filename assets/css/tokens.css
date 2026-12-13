@@ -1,54 +1,56 @@
-/* 设计令牌 —— 克制暗色展墙
-   原则：hub 本身不发光，颜色只作为展品的签名出现在极小的面积上。
-   对比度基线（对 --ink-900）：text 15.4:1 / text-mid 7.1:1 / text-dim 4.7:1 / brass 7.0:1 */
+/* 设计令牌 —— 展览图录
+   三级节奏：巨型标题立骨架，分组标题切章节，封面卡承载作品。
+   颜色只做分层与强调，不承担结构 —— 结构交给字号和留白。 */
 
 :root {
   color-scheme: dark;
 
-  /* 底与面：三层深度，差值极小，靠边框而不是背景分层 */
-  --ink-900: #0b0c0e;
-  --ink-850: #131519;
-  --ink-800: #1a1d22;
-  --ink-750: #22262c;
+  /* 底与面 */
+  --ink-900: #0a0b0d;
+  --ink-850: #111318;
+  --ink-800: #181b21;
+  --ink-750: #22262e;
 
-  /* 文字：暖白，不用纯白 */
-  --text: #e9e6e1;
-  --text-mid: #9b9893;
-  --text-dim: #84817c;
+  /* 文字：暖白 */
+  --text: #ece9e4;
+  --text-mid: #a09c96;
+  --text-dim: #85817b;
 
-  /* 线：装饰线与控件边界必须分开（装饰 1.4:1 / 控件 3:1） */
-  --line: rgba(255, 255, 255, 0.085);
-  --line-strong: rgba(255, 255, 255, 0.14);
-  --line-field: rgba(255, 255, 255, 0.3);
+  /* 线：装饰 / 控件边界分开 */
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.15);
+  --line-field: rgba(255, 255, 255, 0.32);
 
-  /* 强调：低饱和铜，只用于序号、焦点环、极细分隔 */
-  --brass: #c99a63;
-  --brass-soft: rgba(201, 154, 99, 0.14);
+  /* 强调：低饱和铜 */
+  --brass: #cda173;
+  --brass-soft: rgba(205, 161, 115, 0.15);
 
-  /* 字体：系统栈优先，中文不引入 webfont（体积换不来收益） */
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
     "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC",
     sans-serif;
   --font-mono: "SFMono-Regular", "JetBrains Mono", Consolas, "Liberation Mono",
     monospace;
 
-  /* 尺度 */
+  /* 尺度：hero 是这一版的主角，必须真的够大 */
   --step--1: 0.8125rem;
   --step-0: 0.9375rem;
   --step-1: 1.0625rem;
-  --step-2: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
-  --step-3: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
+  --step-2: 1.375rem;
+  --step-3: 1.75rem;
+  --step-hero: clamp(2.75rem, 8.5vw, 6rem);
 
   --radius-sm: 8px;
   --radius-md: 14px;
-  --radius-lg: 20px;
+  --radius-lg: 22px;
 
-  --shell-max: 1180px;
-  --gap: 18px;
+  --shell-max: 1200px;
+  --gap: 20px;
 
-  /* 动效：克制，只在进入与悬停 */
+  /* 封面高度跟着卡片宽度走，避免窄屏封面过高 */
+  --cover-h: clamp(120px, 13vw, 156px);
+
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
-  --dur: 220ms;
+  --dur: 240ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -57,7 +59,6 @@
   }
 }
 
-/* 高对比度模式：边框不能消失，否则卡片边界全丢 */
 @media (forced-colors: active) {
   :root {
     --line: CanvasText;

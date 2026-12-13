@@ -84,7 +84,7 @@ export const CATALOG = [
     name: "天台",
     code: "Pixel Weather",
     category: "atmosphere",
-    accent: "#6c7fa8",
+    accent: "#7d94a8",
     glyph: "roof",
     description: "一幅随所在地实时天气与昼夜自动变化的像素风景画。"
   },
@@ -93,7 +93,7 @@ export const CATALOG = [
     name: "合成波工坊",
     code: "Synthwave Forge",
     category: "atmosphere",
-    accent: "#c4569e",
+    accent: "#d9784a",
     glyph: "horizon",
     description: "程序化生成霓虹地平线，参数可调，可导出 PNG。"
   },

@@ -94,15 +94,30 @@ const cdp = await CDP.connectPage(DEBUG_PORT);
 const readCards = `JSON.stringify(Array.from(document.querySelectorAll('.grid > li')).map(function(li){
   var a = li.querySelector('a.card');
   var r = a.getBoundingClientRect();
+  var cover = a.querySelector('.card__cover');
   return {
     href: a.getAttribute('href'),
     name: a.querySelector('.card__name').textContent.trim(),
     desc: a.querySelector('.card__desc').textContent.trim(),
-    glyphShapes: a.querySelectorAll('.card__glyph svg path, .card__glyph svg circle, .card__glyph svg rect, .card__glyph svg ellipse').length,
-    visible: !li.hidden,
+    glyphShapes: a.querySelectorAll('.card__cover svg path, .card__cover svg circle, .card__cover svg rect, .card__cover svg ellipse').length,
+    num: a.querySelector('.card__num').textContent.trim(),
+    coverH: cover ? Math.round(cover.getBoundingClientRect().height) : 0,
+    accent: getComputedStyle(a).getPropertyValue('--accent').trim(),
+    visible: !li.closest('.group').hidden,
     width: Math.round(r.width)
   };
 }))`;
+
+const readGroups = `JSON.stringify(Array.from(document.querySelectorAll('.group')).map(function(s){
+  return {
+    key: s.dataset.category,
+    name: (s.querySelector('.group__name') || {}).textContent || '',
+    count: Number((s.querySelector('.group__count') || {}).textContent),
+    cards: s.querySelectorAll('.grid > li').length
+  };
+}))`;
+
+const visibleCards = `Array.from(document.querySelectorAll('.grid > li')).filter(function(li){ return !li.closest('.group').hidden; }).length`;
 
 try {
   await cdp.send("Page.enable");
@@ -144,15 +159,53 @@ try {
 
   // 五、每个图案真的画出来了（图案名拼错会退化成空框）
   const badGlyph = cards.filter((c) => c.glyphShapes === 0);
-  check("每张卡片的图案都有图形元素", badGlyph.length === 0, badGlyph.map((c) => c.href).join(", ").slice(0, 100));
+  check("每个封面都有图形元素", badGlyph.length === 0, badGlyph.map((c) => c.href).join(", ").slice(0, 100));
 
-  // 六、统计口径
+  const badAccent = cards.filter((c) => !/^#[0-9a-f]{6}$/i.test(c.accent));
+  check("每张卡都带上了主题色", badAccent.length === 0, badAccent.map((c) => c.accent).join(",").slice(0, 80));
+
+  const badCover = cards.filter((c) => c.coverH < 100);
+  check("封面区高度生效", badCover.length === 0, badCover.map((c) => c.coverH).join(",").slice(0, 80));
+
+  // 六、编号从 01 连续到 N（图录编号是全局的，不按组重置）
+  const wantNums = expectedSites.map((_, i) => String(i + 1).padStart(2, "0"));
+  const badNums = cards.filter((c, i) => c.num !== wantNums[i]);
+  check("图录编号连续", badNums.length === 0, badNums.map((c) => c.num).join(",").slice(0, 80));
+
+  // 七、分组：数量、标题、组内计数三者一致
+  const groups = JSON.parse(await cdp.eval(readGroups));
+  const groupKeys = expectedSites.reduce((acc, s) => {
+    if (!acc.includes(s.category)) acc.push(s.category);
+    return acc;
+  }, []);
+  check(
+    "分组数 = 清单的分类数",
+    groups.length === groupKeys.length,
+    `${groups.length} vs ${groupKeys.length}`
+  );
+  check(
+    "分组顺序与清单一致",
+    groups.map((g) => g.key).join(",") === groupKeys.join(","),
+    groups.map((g) => g.key).join(",")
+  );
+  const badGroups = groups.filter(
+    (g) => !g.name || g.count !== g.cards || g.cards === 0
+  );
+  check("每组标题、计数、卡片数一致", badGroups.length === 0, JSON.stringify(badGroups).slice(0, 120));
+  check(
+    "组内卡片数之和 = 总数",
+    groups.reduce((a, g) => a + g.cards, 0) === expectedSites.length
+  );
+
+  // 八、统计口径
   const stats = JSON.parse(
     await cdp.eval(
       `JSON.stringify({
         total: document.getElementById('stat-total').textContent.trim(),
         kinds: document.getElementById('stat-kinds').textContent.trim(),
         updated: document.getElementById('stat-updated').textContent.trim(),
+        online: document.getElementById('stat-online').textContent.trim(),
+        buildDate: document.getElementById('build-date').textContent.trim(),
         stamp: document.getElementById('build-stamp').textContent.trim(),
         counts: Array.from(document.querySelectorAll('.filters__count')).map(function(n){return n.textContent.trim();}),
         sum: Array.from(document.querySelectorAll('.filters__count')).slice(1).reduce(function(a,n){return a+Number(n.textContent);},0)
@@ -162,9 +215,11 @@ try {
   check("作品数正确", stats.total === String(expectedSites.length), stats.total);
   check("分类计数之和 = 作品数", stats.sum === expectedSites.length, `${stats.sum} vs ${expectedSites.length}`);
   check("最近更新有日期", /^\d{4}\.\d{2}\.\d{2}$/.test(stats.updated), stats.updated);
+  check("在线计数等于总数", stats.online === `${expectedSites.length}/${expectedSites.length}`, stats.online);
+  check("报头年份已填", /^\d{4}$/.test(stats.buildDate), stats.buildDate);
   check("生成时间已展示", /清单生成于 \d{4}\.\d{2}\.\d{2}/.test(stats.stamp), stats.stamp);
 
-  // 七、筛选真的起作用
+  // 九、筛选真的起作用
   const byCat = expectedSites.reduce((acc, s) => {
     acc[s.category] = (acc[s.category] || 0) + 1;
     return acc;
@@ -172,11 +227,12 @@ try {
 
   for (const [cat, n] of Object.entries(byCat)) {
     await cdp.click(`.filters__btn[data-filter="${cat}"]`);
-    await sleep(60);
+    await sleep(80);
     const state = JSON.parse(
       await cdp.eval(
         `JSON.stringify({
-          visible: Array.from(document.querySelectorAll('.grid > li')).filter(function(li){return !li.hidden;}).length,
+          visible: ${visibleCards},
+          sections: Array.from(document.querySelectorAll('.group')).filter(function(s){return !s.hidden;}).length,
           pressed: document.querySelector('.filters__btn[data-filter="${cat}"]').getAttribute('aria-pressed'),
           others: Array.from(document.querySelectorAll('.filters__btn')).filter(function(b){return b.dataset.filter!=='${cat}';}).every(function(b){return b.getAttribute('aria-pressed')==='false';})
         })`
@@ -184,16 +240,14 @@ try {
     );
     check(
       `筛选「${cat}」得到 ${n} 件`,
-      state.visible === n && state.pressed === "true" && state.others,
-      `visible=${state.visible} pressed=${state.pressed}`
+      state.visible === n && state.sections === 1 && state.pressed === "true" && state.others,
+      `visible=${state.visible} sections=${state.sections} pressed=${state.pressed}`
     );
   }
 
   await cdp.click('.filters__btn[data-filter="all"]');
-  await sleep(60);
-  const backAll = await cdp.eval(
-    `Array.from(document.querySelectorAll('.grid > li')).filter(function(li){return !li.hidden;}).length`
-  );
+  await sleep(80);
+  const backAll = await cdp.eval(visibleCards);
   check("回到全部恢复完整列表", backAll === expectedSites.length, String(backAll));
 
   // 八、首屏无横向滚动
@@ -210,7 +264,7 @@ try {
       `JSON.stringify({
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
         widths: Array.from(document.querySelectorAll('.grid > li')).map(function(li){return Math.round(li.getBoundingClientRect().width);}),
-        gridWidth: Math.round(document.getElementById('grid').getBoundingClientRect().width)
+        gridWidth: Math.round(document.querySelector('.grid').getBoundingClientRect().width)
       })`
     )
   );
@@ -218,6 +272,16 @@ try {
   check("窄屏单列排版", singleColumn, `宽度种类 ${new Set(mobile.widths).size}`);
   check("窄屏无横向溢出", mobile.overflow <= 0, `溢出 ${mobile.overflow}px`);
   check("卡片撑满网格宽度", mobile.widths[0] === mobile.gridWidth, `${mobile.widths[0]} vs ${mobile.gridWidth}`);
+
+  // 窄屏同样要在首屏见到第一张卡片，否则用户以为下面是空的
+  const mobileFold = await cdp.eval(
+    `(function(){
+      window.scrollTo(0, 0);
+      var a = document.querySelector('a.card');
+      return Math.round(a.getBoundingClientRect().top);
+    })()`
+  );
+  check("窄屏首屏露出第一张卡片", mobileFold > 200 && mobileFold < 844, `y=${mobileFold}（视口 844）`);
 
   // 十、键盘可达：第一个 Tab 落在跳过链接上
   await cdp.setViewport(1440, 900);
@@ -231,6 +295,11 @@ try {
   check("首个 Tab 落在跳过链接", String(firstFocus).includes("skip"), String(firstFocus));
 
   // 十一、卡片可被指针命中（无覆盖物挡住）
+  //     先滚到视口中央再取点：elementFromPoint 对屏幕外坐标一律返回 null
+  await cdp.eval(
+    "document.querySelector('a.card').scrollIntoView({ block: 'center' })"
+  );
+  await sleep(150);
   const hit = await cdp.eval(
     `(function(){
       var a = document.querySelector('a.card');
@@ -240,6 +309,23 @@ try {
     })()`
   );
   check("卡片中心可点击", hit === true, String(hit));
+
+  // 十二、首屏就能看到作品：报头不能高到把内容全推到折叠线以下
+  await cdp.navigate(APP_URL);
+  await cdp.eval("window.scrollTo(0, 0)");
+  await sleep(200);
+  const aboveFold = await cdp.eval(
+    `(function(){
+      var a = document.querySelector('a.card');
+      var r = a.getBoundingClientRect();
+      return Math.round(r.top);
+    })()`
+  );
+  check(
+    "首屏露出第一张卡片",
+    aboveFold > 200 && aboveFold < 900,
+    `首卡顶部 y=${aboveFold}（视口 900）`
+  );
 } finally {
   try {
     await cdp.send("Browser.close");

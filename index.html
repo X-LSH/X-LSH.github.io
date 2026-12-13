@@ -9,10 +9,10 @@
       content="X-LSH 的静态作品索引：房贷测算、Excel 函数实验室、日照地球、像素航班雷达等一批打开浏览器就能跑的小工具。"
     />
     <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#0b0c0e" />
+    <meta name="theme-color" content="#0a0b0d" />
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0c0e'/%3E%3Cpath d='M9 22 16 9l7 13' stroke='%23c99a63' stroke-width='2.2' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0b0d'/%3E%3Cpath d='M9 22 16 9l7 13' stroke='%23cda173' stroke-width='2.4' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E"
     />
     <link rel="stylesheet" href="assets/css/tokens.css" />
     <link rel="stylesheet" href="assets/css/base.css" />
@@ -24,17 +24,24 @@
 
     <div class="shell">
       <header class="masthead">
-        <p class="masthead__eyebrow">X-LSH · GitHub Pages</p>
-        <h1 class="masthead__title">作品索引</h1>
+        <p class="masthead__rule">
+          <span>X-LSH · GitHub Pages</span>
+          <span id="build-date">—</span>
+        </p>
+
+        <div class="masthead__head">
+          <h1 class="masthead__title">作品索引</h1>
+          <p class="masthead__figure">
+            <span class="masthead__count" id="stat-total">—</span>
+            <span class="masthead__count-label">Works</span>
+          </p>
+        </div>
+
         <p class="masthead__lede">
           全部放在浏览器里直接跑：没有注册，没有后端，数据不出本机。点开即用，关掉即走。
         </p>
 
         <dl class="stats">
-          <div>
-            <dt>作品</dt>
-            <dd id="stat-total">—</dd>
-          </div>
           <div>
             <dt>类型</dt>
             <dd id="stat-kinds">—</dd>
@@ -42,6 +49,10 @@
           <div>
             <dt>最近更新</dt>
             <dd id="stat-updated">—</dd>
+          </div>
+          <div>
+            <dt>在线</dt>
+            <dd id="stat-online">—</dd>
           </div>
         </dl>
       </header>
@@ -56,17 +67,17 @@
         <button type="button" class="filters__btn" data-filter="atmosphere" aria-pressed="false">
           氛围 <span class="filters__count" data-count="atmosphere">—</span>
         </button>
-        <button type="button" class="filters__btn" data-filter="game" aria-pressed="false">
-          游戏 <span class="filters__count" data-count="game">—</span>
-        </button>
         <button type="button" class="filters__btn" data-filter="story" aria-pressed="false">
           叙事 <span class="filters__count" data-count="story">—</span>
+        </button>
+        <button type="button" class="filters__btn" data-filter="game" aria-pressed="false">
+          游戏 <span class="filters__count" data-count="game">—</span>
         </button>
       </nav>
 
       <main class="stage" id="stage">
         <h2 class="sr-only">作品列表</h2>
-        <ul class="grid" id="grid"></ul>
+        <div id="groups"></div>
         <p class="grid__empty" id="empty" hidden>这个类型下暂时没有作品。</p>
         <noscript>
           <p class="grid__empty">

@@ -1,6 +1,6 @@
-/* 由 tools/sync.mjs 于 2026-12-13 11:26:01 生成，请勿手改。源数据见 data/sites.json */
+/* 由 tools/sync.mjs 于 2026-12-13 11:33:49 生成，请勿手改。源数据见 data/sites.json */
 window.SITES_DATA = {
-  "generatedAt": "2026-12-13T11:26:01.034Z",
+  "generatedAt": "2026-12-13T11:33:49.617Z",
   "origin": "https://x-lsh.github.io",
   "sites": [
     {
@@ -86,7 +86,7 @@ window.SITES_DATA = {
       "code": "Synthwave Forge",
       "description": "程序化生成霓虹地平线，参数可调，可导出 PNG。",
       "category": "atmosphere",
-      "accent": "#c4569e",
+      "accent": "#d9784a",
       "glyph": "horizon",
       "url": "https://x-lsh.github.io/synthwave-forge/",
       "updatedAt": "2026-09-23"
@@ -97,7 +97,7 @@ window.SITES_DATA = {
       "code": "Pixel Weather",
       "description": "一幅随所在地实时天气与昼夜自动变化的像素风景画。",
       "category": "atmosphere",
-      "accent": "#6c7fa8",
+      "accent": "#7d94a8",
       "glyph": "roof",
       "url": "https://x-lsh.github.io/pixel-weather/",
       "updatedAt": "2026-09-14"
