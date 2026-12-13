@@ -57,7 +57,9 @@
   transition: opacity var(--dur) var(--ease);
 }
 
-/* 作品标记放大成封面主体，笔触随尺寸变细 */
+/* 作品标记放大成封面主体，笔触随尺寸变细。
+   底下垫一层同色微光，图标才有「落在色域上」的重量，
+   否则永远像一张贴纸浮在表面。 */
 .card__glyph {
   position: absolute;
   left: 26px;
@@ -67,6 +69,21 @@
   place-items: center;
   color: var(--accent, var(--brass));
   transition: transform 420ms var(--ease);
+}
+
+.card__glyph::before {
+  content: "";
+  position: absolute;
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--accent, var(--brass)) 12%, transparent),
+    transparent 66%
+  );
 }
 
 .card__glyph svg {
@@ -237,7 +254,7 @@
   grid-column: 1;
   grid-row: 1 / -1;
   height: 100%;
-  min-height: 320px;
+  min-height: 292px;
 }
 
 .card--feature .card__glyph {

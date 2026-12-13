@@ -47,7 +47,7 @@
   --gap: 20px;
 
   /* 封面高度跟着卡片宽度走，避免窄屏封面过高 */
-  --cover-h: clamp(120px, 13vw, 156px);
+  --cover-h: clamp(116px, 12.4vw, 144px);
 
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
   --dur: 240ms;
