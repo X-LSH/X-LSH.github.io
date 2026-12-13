@@ -1,0 +1,71 @@
+/* 设计令牌 —— 克制暗色展墙
+   原则：hub 本身不发光，颜色只作为展品的签名出现在极小的面积上。
+   对比度基线（对 --ink-900）：text 15.4:1 / text-mid 7.1:1 / text-dim 4.7:1 / brass 7.0:1 */
+
+:root {
+  color-scheme: dark;
+
+  /* 底与面：三层深度，差值极小，靠边框而不是背景分层 */
+  --ink-900: #0b0c0e;
+  --ink-850: #131519;
+  --ink-800: #1a1d22;
+  --ink-750: #22262c;
+
+  /* 文字：暖白，不用纯白 */
+  --text: #e9e6e1;
+  --text-mid: #9b9893;
+  --text-dim: #84817c;
+
+  /* 线：装饰线与控件边界必须分开（装饰 1.4:1 / 控件 3:1） */
+  --line: rgba(255, 255, 255, 0.085);
+  --line-strong: rgba(255, 255, 255, 0.14);
+  --line-field: rgba(255, 255, 255, 0.3);
+
+  /* 强调：低饱和铜，只用于序号、焦点环、极细分隔 */
+  --brass: #c99a63;
+  --brass-soft: rgba(201, 154, 99, 0.14);
+
+  /* 字体：系统栈优先，中文不引入 webfont（体积换不来收益） */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC",
+    sans-serif;
+  --font-mono: "SFMono-Regular", "JetBrains Mono", Consolas, "Liberation Mono",
+    monospace;
+
+  /* 尺度 */
+  --step--1: 0.8125rem;
+  --step-0: 0.9375rem;
+  --step-1: 1.0625rem;
+  --step-2: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --step-3: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+
+  --shell-max: 1180px;
+  --gap: 18px;
+
+  /* 动效：克制，只在进入与悬停 */
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --dur: 220ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur: 0ms;
+  }
+}
+
+/* 高对比度模式：边框不能消失，否则卡片边界全丢 */
+@media (forced-colors: active) {
+  :root {
+    --line: CanvasText;
+    --line-strong: CanvasText;
+    --line-field: CanvasText;
+    --text: CanvasText;
+    --text-mid: CanvasText;
+    --text-dim: CanvasText;
+    --brass: Highlight;
+  }
+}

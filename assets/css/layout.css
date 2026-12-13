@@ -1,0 +1,203 @@
+/* 版式层：报头、筛选条、网格、页脚。刻意保持单栏节奏，不留侧边装饰 */
+
+.shell {
+  width: min(100% - 40px, var(--shell-max));
+  margin-inline: auto;
+}
+
+/* ── 报头 ───────────────────────────────────────────── */
+.masthead {
+  padding-block: clamp(64px, 10vw, 128px) clamp(32px, 5vw, 56px);
+}
+
+.masthead__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.masthead__eyebrow::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--line-strong), transparent);
+}
+
+.masthead__title {
+  margin-top: 22px;
+  font-size: var(--step-3);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+}
+
+.masthead__lede {
+  margin-top: 18px;
+  max-width: 46ch;
+  color: var(--text-mid);
+  font-size: var(--step-1);
+  line-height: 1.75;
+}
+
+/* 统计条：数字用等宽保证不跳动，标签用弱色退后 */
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.stats > div {
+  padding-right: 40px;
+  margin-right: 40px;
+  border-right: 1px solid var(--line);
+}
+
+.stats > div:last-child {
+  padding-right: 0;
+  margin-right: 0;
+  border-right: 0;
+}
+
+.stats dt {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.stats dd {
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: var(--step-1);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 筛选 ───────────────────────────────────────────── */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-block: 8px 28px;
+}
+
+.filters__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--text-mid);
+  font-family: inherit;
+  font-size: var(--step--1);
+  cursor: pointer;
+  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease),
+    background-color var(--dur) var(--ease);
+}
+
+.filters__btn:hover {
+  color: var(--text);
+  border-color: var(--line-field);
+}
+
+.filters__btn[aria-pressed="true"] {
+  color: var(--text);
+  border-color: var(--brass);
+  background: var(--brass-soft);
+}
+
+.filters__count {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.filters__btn[aria-pressed="true"] .filters__count {
+  color: var(--brass);
+}
+
+/* ── 网格 ───────────────────────────────────────────── */
+.stage {
+  padding-bottom: clamp(56px, 8vw, 96px);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(258px, 1fr));
+  gap: var(--gap);
+}
+
+.grid__empty {
+  padding: 64px 0;
+  color: var(--text-dim);
+  text-align: center;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-md);
+}
+
+/* ── 页脚 ───────────────────────────────────────────── */
+.colophon {
+  padding-block: 28px 56px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+  justify-content: space-between;
+  color: var(--text-dim);
+  font-size: var(--step--1);
+}
+
+.colophon a {
+  color: var(--text-mid);
+  border-bottom: 1px solid var(--line-strong);
+  padding-bottom: 1px;
+  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+
+.colophon a:hover {
+  color: var(--text);
+  border-color: var(--brass);
+}
+
+.colophon__note {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+}
+
+/* 窄屏：统计条改两列，避免挤压换行 */
+@media (max-width: 560px) {
+  .shell {
+    width: calc(100% - 32px);
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .stats > div {
+    padding-right: 0;
+    margin-right: 0;
+    border-right: 0;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

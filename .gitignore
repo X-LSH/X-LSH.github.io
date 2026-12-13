@@ -1,0 +1,6 @@
+# 截图是自查产物，不进仓库
+tools/shots/
+
+node_modules/
+.DS_Store
+*.log

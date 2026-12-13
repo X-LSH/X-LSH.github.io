@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>X-LSH · 作品索引</title>
+    <meta
+      name="description"
+      content="X-LSH 的静态作品索引：房贷测算、Excel 函数实验室、日照地球、像素航班雷达等一批打开浏览器就能跑的小工具。"
+    />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0b0c0e" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0c0e'/%3E%3Cpath d='M9 22 16 9l7 13' stroke='%23c99a63' stroke-width='2.2' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="assets/css/tokens.css" />
+    <link rel="stylesheet" href="assets/css/base.css" />
+    <link rel="stylesheet" href="assets/css/layout.css" />
+    <link rel="stylesheet" href="assets/css/cards.css" />
+  </head>
+  <body>
+    <a class="skip" href="#stage">跳到作品列表</a>
+
+    <div class="shell">
+      <header class="masthead">
+        <p class="masthead__eyebrow">X-LSH · GitHub Pages</p>
+        <h1 class="masthead__title">作品索引</h1>
+        <p class="masthead__lede">
+          全部放在浏览器里直接跑：没有注册，没有后端，数据不出本机。点开即用，关掉即走。
+        </p>
+
+        <dl class="stats">
+          <div>
+            <dt>作品</dt>
+            <dd id="stat-total">—</dd>
+          </div>
+          <div>
+            <dt>类型</dt>
+            <dd id="stat-kinds">—</dd>
+          </div>
+          <div>
+            <dt>最近更新</dt>
+            <dd id="stat-updated">—</dd>
+          </div>
+        </dl>
+      </header>
+
+      <nav class="filters" aria-label="按类型筛选作品">
+        <button type="button" class="filters__btn" data-filter="all" aria-pressed="true">
+          全部 <span class="filters__count" data-count="all">—</span>
+        </button>
+        <button type="button" class="filters__btn" data-filter="tool" aria-pressed="false">
+          工具 <span class="filters__count" data-count="tool">—</span>
+        </button>
+        <button type="button" class="filters__btn" data-filter="atmosphere" aria-pressed="false">
+          氛围 <span class="filters__count" data-count="atmosphere">—</span>
+        </button>
+        <button type="button" class="filters__btn" data-filter="game" aria-pressed="false">
+          游戏 <span class="filters__count" data-count="game">—</span>
+        </button>
+        <button type="button" class="filters__btn" data-filter="story" aria-pressed="false">
+          叙事 <span class="filters__count" data-count="story">—</span>
+        </button>
+      </nav>
+
+      <main class="stage" id="stage">
+        <h2 class="sr-only">作品列表</h2>
+        <ul class="grid" id="grid"></ul>
+        <p class="grid__empty" id="empty" hidden>这个类型下暂时没有作品。</p>
+        <noscript>
+          <p class="grid__empty">
+            列表由脚本渲染。请启用 JavaScript，或直接访问
+            <a href="https://github.com/X-LSH?tab=repositories">GitHub 仓库列表</a>。
+          </p>
+        </noscript>
+      </main>
+
+      <footer class="colophon">
+        <p>
+          <a href="https://github.com/X-LSH">github.com/X-LSH</a>
+          <span aria-hidden="true"> · </span>
+          全部源码公开
+        </p>
+        <p class="colophon__note" id="build-stamp">清单生成于 —</p>
+      </footer>
+    </div>
+
+    <script src="assets/js/sites.data.js"></script>
+    <script src="assets/js/glyphs.js"></script>
+    <script src="assets/js/app.js"></script>
+  </body>
+</html>

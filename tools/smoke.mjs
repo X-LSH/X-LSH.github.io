@@ -1,0 +1,260 @@
+/**
+ * 浏览器冒烟：在真实 Chrome 里加载页面，把「渲染出来的东西」读回来断言。
+ *
+ * 这里验的不是 CSS 好不好看，而是那些肉眼看不出来的事：
+ * 卡片数是否等于清单数、顺序是否一致、图案有没有渲染、筛选后可见数对不对、
+ * 窄屏有没有横向溢出。设计稿再漂亮，少一张卡片也是坏页面。
+ *
+ * 用法：
+ *   node tools/smoke.mjs                     本地起服务并测试
+ *   APP_URL=https://x-lsh.github.io/ node tools/smoke.mjs   对线上跑
+ */
+
+import { spawn } from "node:child_process";
+import { mkdtemp, rm, readFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { CDP, sleep } from "./cdp-lib.mjs";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const PORT = Number(process.env.PORT ?? 8091);
+const APP_URL = process.env.APP_URL ?? `http://127.0.0.1:${PORT}/index.html`;
+const ONLINE = Boolean(process.env.APP_URL);
+const DEBUG_PORT = Number(process.env.CDP_PORT ?? 9366);
+const CHROME =
+  process.env.CHROME_PATH ??
+  "C:/Users/LSH/AppData/Local/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-win64/chrome-headless-shell.exe";
+
+const results = [];
+function check(name, ok, detail = "") {
+  results.push({ name, ok: Boolean(ok) });
+  console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? `  (${detail})` : ""}`);
+}
+
+async function waitForServer(url, tries = 100) {
+  for (let i = 0; i < tries; i += 1) {
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(800) });
+      if (res.ok) return;
+    } catch {
+      /* 还没起来 */
+    }
+    await sleep(100);
+  }
+  throw new Error("本地服务在 10 秒内未就绪");
+}
+
+async function launchBrowser() {
+  const userDataDir = await mkdtemp(join(tmpdir(), "hub-"));
+  const proc = spawn(
+    CHROME,
+    [
+      "--no-sandbox",
+      "--disable-gpu",
+      "--hide-scrollbars",
+      "--disable-dev-shm-usage",
+      `--remote-debugging-port=${DEBUG_PORT}`,
+      `--user-data-dir=${userDataDir}`,
+      "about:blank"
+    ],
+    { stdio: "ignore" }
+  );
+
+  for (let i = 0; i < 150; i += 1) {
+    try {
+      const res = await fetch(`http://127.0.0.1:${DEBUG_PORT}/json/version`);
+      if (res.ok) return { proc, userDataDir };
+    } catch {
+      /* 继续等 */
+    }
+    await sleep(100);
+  }
+  throw new Error("浏览器在 15 秒内未就绪");
+}
+
+const expected = JSON.parse(
+  await readFile(join(ROOT, "data/sites.json"), "utf8")
+);
+const expectedSites = expected.sites;
+
+let server = null;
+if (!ONLINE) {
+  server = spawn(process.execPath, [join(ROOT, "tools/serve.mjs")], {
+    cwd: ROOT,
+    env: { ...process.env, PORT: String(PORT) },
+    stdio: "ignore"
+  });
+  await waitForServer(`http://127.0.0.1:${PORT}/index.html`);
+}
+
+const { proc, userDataDir } = await launchBrowser();
+const cdp = await CDP.connectPage(DEBUG_PORT);
+
+const readCards = `JSON.stringify(Array.from(document.querySelectorAll('.grid > li')).map(function(li){
+  var a = li.querySelector('a.card');
+  var r = a.getBoundingClientRect();
+  return {
+    href: a.getAttribute('href'),
+    name: a.querySelector('.card__name').textContent.trim(),
+    desc: a.querySelector('.card__desc').textContent.trim(),
+    glyphShapes: a.querySelectorAll('.card__glyph svg path, .card__glyph svg circle, .card__glyph svg rect, .card__glyph svg ellipse').length,
+    visible: !li.hidden,
+    width: Math.round(r.width)
+  };
+}))`;
+
+try {
+  await cdp.send("Page.enable");
+  await cdp.send("Runtime.enable");
+  await cdp.send("Log.enable");
+  await cdp.send("Network.enable");
+  await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
+  await cdp.setViewport(1440, 900);
+  await cdp.navigate(APP_URL);
+
+  // 一、页面本身没有跑错
+  check(
+    "无 JS 异常",
+    cdp.exceptions.length === 0,
+    cdp.exceptions.join(" | ").slice(0, 120)
+  );
+  check(
+    "无控制台错误",
+    cdp.consoleErrors.length === 0,
+    cdp.consoleErrors.join(" | ").slice(0, 120)
+  );
+
+  // 二、卡片数量与清单一致
+  const cards = JSON.parse(await cdp.eval(readCards));
+  check("卡片数 = 清单数", cards.length === expectedSites.length, `${cards.length} vs ${expectedSites.length}`);
+  check("全部卡片可见", cards.every((c) => c.visible));
+
+  // 三、顺序与链接逐一对应
+  const badOrder = cards.filter((c, i) => c.href !== expectedSites[i].url);
+  check("顺序与清单一致", badOrder.length === 0, badOrder.map((c) => c.href).join(", ").slice(0, 100));
+  const badHost = cards.filter((c) => !/^https:\/\/x-lsh\.github\.io\/[a-z0-9-]+\/$/.test(c.href));
+  check("链接都是合法站点地址", badHost.length === 0, badHost.map((c) => c.href).join(", ").slice(0, 100));
+
+  // 四、文本非空且不是占位符
+  const badText = cards.filter(
+    (c) => !c.name || c.name === "—" || c.desc.length < 8 || /undefined|NaN/.test(c.name + c.desc)
+  );
+  check("名称与描述都渲染出来", badText.length === 0, badText.map((c) => c.name).join(", ").slice(0, 100));
+
+  // 五、每个图案真的画出来了（图案名拼错会退化成空框）
+  const badGlyph = cards.filter((c) => c.glyphShapes === 0);
+  check("每张卡片的图案都有图形元素", badGlyph.length === 0, badGlyph.map((c) => c.href).join(", ").slice(0, 100));
+
+  // 六、统计口径
+  const stats = JSON.parse(
+    await cdp.eval(
+      `JSON.stringify({
+        total: document.getElementById('stat-total').textContent.trim(),
+        kinds: document.getElementById('stat-kinds').textContent.trim(),
+        updated: document.getElementById('stat-updated').textContent.trim(),
+        stamp: document.getElementById('build-stamp').textContent.trim(),
+        counts: Array.from(document.querySelectorAll('.filters__count')).map(function(n){return n.textContent.trim();}),
+        sum: Array.from(document.querySelectorAll('.filters__count')).slice(1).reduce(function(a,n){return a+Number(n.textContent);},0)
+      })`
+    )
+  );
+  check("作品数正确", stats.total === String(expectedSites.length), stats.total);
+  check("分类计数之和 = 作品数", stats.sum === expectedSites.length, `${stats.sum} vs ${expectedSites.length}`);
+  check("最近更新有日期", /^\d{4}\.\d{2}\.\d{2}$/.test(stats.updated), stats.updated);
+  check("生成时间已展示", /清单生成于 \d{4}\.\d{2}\.\d{2}/.test(stats.stamp), stats.stamp);
+
+  // 七、筛选真的起作用
+  const byCat = expectedSites.reduce((acc, s) => {
+    acc[s.category] = (acc[s.category] || 0) + 1;
+    return acc;
+  }, {});
+
+  for (const [cat, n] of Object.entries(byCat)) {
+    await cdp.click(`.filters__btn[data-filter="${cat}"]`);
+    await sleep(60);
+    const state = JSON.parse(
+      await cdp.eval(
+        `JSON.stringify({
+          visible: Array.from(document.querySelectorAll('.grid > li')).filter(function(li){return !li.hidden;}).length,
+          pressed: document.querySelector('.filters__btn[data-filter="${cat}"]').getAttribute('aria-pressed'),
+          others: Array.from(document.querySelectorAll('.filters__btn')).filter(function(b){return b.dataset.filter!=='${cat}';}).every(function(b){return b.getAttribute('aria-pressed')==='false';})
+        })`
+      )
+    );
+    check(
+      `筛选「${cat}」得到 ${n} 件`,
+      state.visible === n && state.pressed === "true" && state.others,
+      `visible=${state.visible} pressed=${state.pressed}`
+    );
+  }
+
+  await cdp.click('.filters__btn[data-filter="all"]');
+  await sleep(60);
+  const backAll = await cdp.eval(
+    `Array.from(document.querySelectorAll('.grid > li')).filter(function(li){return !li.hidden;}).length`
+  );
+  check("回到全部恢复完整列表", backAll === expectedSites.length, String(backAll));
+
+  // 八、首屏无横向滚动
+  const overflow = await cdp.eval(
+    `document.documentElement.scrollWidth - document.documentElement.clientWidth`
+  );
+  check("桌面端无横向溢出", overflow <= 0, `溢出 ${overflow}px`);
+
+  // 九、窄屏：单列且仍不溢出
+  await cdp.setViewport(390, 844);
+  await sleep(200);
+  const mobile = JSON.parse(
+    await cdp.eval(
+      `JSON.stringify({
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        widths: Array.from(document.querySelectorAll('.grid > li')).map(function(li){return Math.round(li.getBoundingClientRect().width);}),
+        gridWidth: Math.round(document.getElementById('grid').getBoundingClientRect().width)
+      })`
+    )
+  );
+  const singleColumn = new Set(mobile.widths).size === 1;
+  check("窄屏单列排版", singleColumn, `宽度种类 ${new Set(mobile.widths).size}`);
+  check("窄屏无横向溢出", mobile.overflow <= 0, `溢出 ${mobile.overflow}px`);
+  check("卡片撑满网格宽度", mobile.widths[0] === mobile.gridWidth, `${mobile.widths[0]} vs ${mobile.gridWidth}`);
+
+  // 十、键盘可达：第一个 Tab 落在跳过链接上
+  await cdp.setViewport(1440, 900);
+  await cdp.navigate(APP_URL);
+  await cdp.eval("document.body.focus(); document.activeElement.blur();");
+  await cdp.pressKey("Tab", "Tab", 9);
+  await sleep(80);
+  const firstFocus = await cdp.eval(
+    `(document.activeElement && (document.activeElement.className || document.activeElement.tagName)) || 'none'`
+  );
+  check("首个 Tab 落在跳过链接", String(firstFocus).includes("skip"), String(firstFocus));
+
+  // 十一、卡片可被指针命中（无覆盖物挡住）
+  const hit = await cdp.eval(
+    `(function(){
+      var a = document.querySelector('a.card');
+      var r = a.getBoundingClientRect();
+      var top = document.elementFromPoint(r.x + r.width/2, r.y + r.height/2);
+      return !!(top && top.closest('a.card'));
+    })()`
+  );
+  check("卡片中心可点击", hit === true, String(hit));
+} finally {
+  try {
+    await cdp.send("Browser.close");
+  } catch {
+    /* 忽略 */
+  }
+  await sleep(200);
+  proc.kill();
+  await rm(userDataDir, { recursive: true, force: true }).catch(() => {});
+  if (server) server.kill();
+}
+
+const failed = results.filter((r) => !r.ok);
+console.log(`\n${results.length - failed.length}/${results.length} 通过`);
+if (failed.length) {
+  console.log("失败项：" + failed.map((r) => r.name).join("、"));
+  process.exit(1);
+}
