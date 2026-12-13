@@ -74,15 +74,21 @@ if (process.argv.includes("--mobile")) {
   // 移动端只截首屏：整页长图缩放后细节全糊，看不出问题
   shots.push({ name: "mobile", width: 390, height: 844, full: false });
 }
+if (process.argv.includes("--fold")) {
+  // 桌面首屏 1:1：整页图会被压缩到四分之一，字号和间距的判断必须靠这张
+  shots.push({ name: "desktop-fold", width: 1440, height: 900, full: false });
+  // 卡片细节：滚到内容区再截，看字距、行高、页脚对齐
+  shots.push({ name: "desktop-detail", width: 1440, height: 760, full: false, clip: 560 });
+}
 
 for (const s of shots) {
   await cdp.setViewport(s.width, s.height);
   await cdp.navigate(`http://127.0.0.1:${PORT}/index.html`);
   await sleep(700);
-  const { data } = await cdp.send("Page.captureScreenshot", {
-    format: "png",
-    captureBeyondViewport: s.full
-  });
+  // clip 是文档坐标，必须同时打开 captureBeyondViewport，否则视口外的部分截成空白
+  const opts = { format: "png", captureBeyondViewport: s.full || Boolean(s.clip) };
+  if (s.clip) opts.clip = { x: 0, y: s.clip, width: s.width, height: s.height, scale: 1 };
+  const { data } = await cdp.send("Page.captureScreenshot", opts);
   const file = join(OUT, `${s.name}.png`);
   await writeFile(file, Buffer.from(data, "base64"));
   console.log(`已保存 ${file}`);

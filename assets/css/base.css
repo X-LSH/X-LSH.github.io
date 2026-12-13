@@ -15,14 +15,31 @@ body {
   margin: 0;
   min-height: 100vh;
   background:
-    radial-gradient(120% 60% at 50% -10%, rgba(201, 154, 99, 0.06), transparent 60%),
+    radial-gradient(120% 60% at 50% -10%, rgba(205, 161, 115, 0.06), transparent 60%),
     var(--ink-900);
   color: var(--text);
   font-family: var(--font-sans);
   font-size: var(--step-0);
   line-height: 1.65;
+  text-wrap: pretty;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+/* 门楣：页面顶端一条铜色细线，从实到虚。
+   整页没有实体元素，这一笔给页面一个「装裱」的边界。 */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 2px;
+  z-index: 5;
+  background: linear-gradient(
+    90deg,
+    var(--brass) 0%,
+    rgba(205, 161, 115, 0.35) 38%,
+    transparent 72%
+  );
 }
 
 h1,
