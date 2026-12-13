@@ -1,6 +1,6 @@
 /* 渲染与筛选。
-   页面骨架由 tools/sync.mjs 生成的清单驱动 —— 这里不发任何请求。
-   版式：最新的一件单独提为特稿，其余按分类切成章节，编号全局连续。 */
+   页面骨架由 tools/sync.mjs 生成的清单驱动 —— 这里不发任何请求，
+   首屏必须是纯静态的。12 件作品按分类切成四段，编号全局连续。 */
 
 (function () {
   "use strict";
@@ -15,15 +15,12 @@
   var data = window.SITES_DATA;
   var host = document.getElementById("groups");
   var empty = document.getElementById("empty");
-  var featureSection = document.getElementById("feature");
-  var featureSlot = document.getElementById("feature-slot");
   var buttons = Array.prototype.slice.call(
     document.querySelectorAll(".filters__btn")
   );
   var sections = [];
-  var featureSite = null;
 
-  /* 低频播报：只在点击筛选后说一句，不挂在会频繁变化的区域上 */
+  /* 低频播报：只在点击筛选后说一句，不挂在会频繁变化区域上 */
   var status = document.createElement("p");
   status.className = "sr-only";
   status.setAttribute("role", "status");
@@ -41,13 +38,10 @@
     return String(iso).slice(0, 10).replace(/-/g, ".");
   }
 
-  function catName(key) {
-    return CAT_META[key] ? CAT_META[key].name : key;
-  }
-
-  /* 一张卡片是完整的一个链接，内部不放其他可交互元素 */
-  function buildCard(site, index, variant) {
-    var link = el("a", "card" + (variant ? " card--" + variant : ""));
+  /* 一张卡片是完整的一个链接；内部不放其他可交互元素，
+     否则键盘与读屏的层级会乱 */
+  function buildCard(site, index) {
+    var link = el("a", "card");
     link.href = site.url;
     link.style.setProperty("--accent", site.accent);
 
@@ -66,7 +60,11 @@
     body.appendChild(el("p", "card__desc", site.description));
 
     var foot = el("div", "card__foot");
-    foot.appendChild(el("span", "card__cat", catName(site.category)));
+    foot.appendChild(
+      el("span", "card__cat", CAT_META[site.category]
+        ? CAT_META[site.category].name
+        : site.category)
+    );
     foot.appendChild(el("span", "card__date", fmtDate(site.updatedAt)));
 
     link.appendChild(cover);
@@ -74,25 +72,8 @@
     link.appendChild(foot);
 
     var item = el("li");
-    item.dataset.category = site.category;
     item.appendChild(link);
     return item;
-  }
-
-  function sectionHead(name, en, count) {
-    var head = el("h3", "section-head");
-    var tick = el("span", "section-head__tick");
-    tick.setAttribute("aria-hidden", "true");
-    head.appendChild(tick);
-    head.appendChild(el("span", "section-head__name", name));
-    if (en) head.appendChild(el("span", "section-head__en", en));
-    var line = el("span", "section-head__line");
-    line.setAttribute("aria-hidden", "true");
-    head.appendChild(line);
-    if (count != null) {
-      head.appendChild(el("span", "section-head__count", String(count)));
-    }
-    return head;
   }
 
   function buildGroup(key, items, startIndex) {
@@ -100,7 +81,15 @@
 
     var section = el("section", "group");
     section.dataset.category = key;
-    section.appendChild(sectionHead(meta.name, meta.en, items.length));
+
+    var head = el("h3", "group__head");
+    head.appendChild(el("span", "group__name", meta.name));
+    if (meta.en) head.appendChild(el("span", "group__en", meta.en));
+    var rule = el("span", "group__line");
+    rule.setAttribute("aria-hidden", "true");
+    head.appendChild(rule);
+    head.appendChild(el("span", "group__count", String(items.length)));
+    section.appendChild(head);
 
     var list = el("ul", "grid");
     items.forEach(function (site, i) {
@@ -108,17 +97,6 @@
     });
     section.appendChild(list);
     return section;
-  }
-
-  function renderFeature(site) {
-    featureSite = site;
-    featureSection.hidden = false;
-    featureSection.dataset.category = site.category;
-
-    var list = el("ul", "grid");
-    list.className = "grid grid--feature";
-    list.appendChild(buildCard(site, 0, "feature"));
-    featureSlot.appendChild(list);
   }
 
   function fillStats(sites) {
@@ -159,13 +137,6 @@
 
   function applyFilter(key, announce) {
     var shown = 0;
-
-    if (featureSite) {
-      var showFeature = key === "all" || featureSite.category === key;
-      featureSection.hidden = !showFeature;
-      if (showFeature) shown += 1;
-    }
-
     sections.forEach(function (section) {
       var match = key === "all" || section.dataset.category === key;
       section.hidden = !match;
@@ -179,7 +150,7 @@
 
     if (announce) {
       status.textContent =
-        (key === "all" ? "显示全部" : "只看" + catName(key)) +
+        (key === "all" ? "显示全部" : "只看" + (CAT_META[key] ? CAT_META[key].name : key)) +
         "，共 " + shown + " 件";
     }
   }
@@ -191,21 +162,11 @@
       return;
     }
 
-    /* 特稿 = 最近更新的那一件。自动选而不是写死，
-       否则每次同步后都要记得手动改一次。 */
-    var showcase = data.sites.reduce(function (best, s) {
-      return !best || s.updatedAt > best.updatedAt ? s : best;
-    }, null);
-    renderFeature(showcase);
-
-    var rest = data.sites.filter(function (s) {
-      return s !== showcase;
-    });
-
-    /* sync 已按「分类顺序 + 组内更新时间倒序」排好，这里只顺序切段 */
+    /* sync 已按「分类顺序 + 组内更新时间倒序」排好，
+       这里只需顺序切段，不重排 */
     var groups = [];
     var byKey = {};
-    rest.forEach(function (site) {
+    data.sites.forEach(function (site) {
       if (!byKey[site.category]) {
         byKey[site.category] = { key: site.category, items: [] };
         groups.push(byKey[site.category]);
@@ -214,7 +175,7 @@
     });
 
     var frag = document.createDocumentFragment();
-    var index = 1; // 01 已被特稿占用
+    var index = 0;
     groups.forEach(function (g) {
       frag.appendChild(buildGroup(g.key, g.items, index));
       index += g.items.length;

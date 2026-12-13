@@ -22,23 +22,22 @@
   <body>
     <a class="skip" href="#stage">跳到作品列表</a>
 
-    <!-- 报头是一块实底反白，不是一段文字。整页最重的元素在这里。 -->
-    <header class="plate">
-      <div class="shell plate__inner">
-        <p class="plate__eyebrow">
+    <div class="shell">
+      <header class="masthead">
+        <p class="masthead__rule">
           <span>X-LSH · GitHub Pages</span>
           <span id="build-date">—</span>
         </p>
 
-        <div class="plate__head">
-          <h1 class="plate__title">作品索引</h1>
-          <p class="plate__figure">
-            <span class="plate__count" id="stat-total">—</span>
-            <span class="plate__count-label">Works</span>
+        <div class="masthead__head">
+          <h1 class="masthead__title">作品索引</h1>
+          <p class="masthead__figure">
+            <span class="masthead__count" id="stat-total">—</span>
+            <span class="masthead__count-label">Works</span>
           </p>
         </div>
 
-        <p class="plate__lede">
+        <p class="masthead__lede">
           全部在浏览器里跑，没有注册，没有后端，数据不出本机。
         </p>
 
@@ -56,10 +55,8 @@
             <dd id="stat-online">—</dd>
           </div>
         </dl>
-      </div>
-    </header>
+      </header>
 
-    <div class="shell">
       <nav class="filters" aria-label="按类型筛选作品">
         <button type="button" class="filters__btn" data-filter="all" aria-pressed="true">
           全部 <span class="filters__count" data-count="all">—</span>
@@ -80,19 +77,7 @@
 
       <main class="stage" id="stage">
         <h2 class="sr-only">作品列表</h2>
-
-        <section class="feature" id="feature" hidden>
-          <h3 class="section-head">
-            <span class="section-head__tick" aria-hidden="true"></span>
-            <span class="section-head__name">最新</span>
-            <span class="section-head__en">Latest</span>
-            <span class="section-head__line" aria-hidden="true"></span>
-          </h3>
-          <div id="feature-slot"></div>
-        </section>
-
         <div id="groups"></div>
-
         <p class="grid__empty" id="empty" hidden>这个类型下暂时没有作品。</p>
         <noscript>
           <p class="grid__empty">
