@@ -17,10 +17,10 @@
     <link rel="stylesheet" href="assets/css/tokens.css" />
     <link rel="stylesheet" href="assets/css/base.css" />
     <link rel="stylesheet" href="assets/css/layout.css" />
-    <link rel="stylesheet" href="assets/css/cards.css" />
+    <link rel="stylesheet" href="assets/css/rows.css" />
   </head>
   <body>
-    <a class="skip" href="#stage">跳到作品列表</a>
+    <a class="skip" href="#index-list">跳到作品列表</a>
 
     <div class="shell">
       <header class="masthead">
@@ -57,39 +57,51 @@
         </dl>
       </header>
 
-      <nav class="filters" aria-label="按类型筛选作品">
-        <button type="button" class="filters__btn" data-filter="all" aria-pressed="true">
-          全部 <span class="filters__count" data-count="all">—</span>
-        </button>
-        <button type="button" class="filters__btn" data-filter="tool" aria-pressed="false">
-          工具 <span class="filters__count" data-count="tool">—</span>
-        </button>
-        <button type="button" class="filters__btn" data-filter="atmosphere" aria-pressed="false">
-          氛围 <span class="filters__count" data-count="atmosphere">—</span>
-        </button>
-        <button type="button" class="filters__btn" data-filter="story" aria-pressed="false">
-          叙事 <span class="filters__count" data-count="story">—</span>
-        </button>
-        <button type="button" class="filters__btn" data-filter="game" aria-pressed="false">
-          游戏 <span class="filters__count" data-count="game">—</span>
-        </button>
-      </nav>
+      <main class="workspace" id="stage">
+        <div class="catalog">
+          <nav class="filters" aria-label="按类型筛选作品">
+            <button type="button" class="filters__btn" data-filter="all" aria-pressed="true">
+              全部 <span class="filters__count" data-count="all">—</span>
+            </button>
+            <button type="button" class="filters__btn" data-filter="tool" aria-pressed="false">
+              工具 <span class="filters__count" data-count="tool">—</span>
+            </button>
+            <button type="button" class="filters__btn" data-filter="atmosphere" aria-pressed="false">
+              氛围 <span class="filters__count" data-count="atmosphere">—</span>
+            </button>
+            <button type="button" class="filters__btn" data-filter="story" aria-pressed="false">
+              叙事 <span class="filters__count" data-count="story">—</span>
+            </button>
+            <button type="button" class="filters__btn" data-filter="game" aria-pressed="false">
+              游戏 <span class="filters__count" data-count="game">—</span>
+            </button>
+          </nav>
 
-      <main class="stage" id="stage">
-        <h2 class="sr-only">作品列表</h2>
+          <h2 class="sr-only">作品列表</h2>
+          <ol class="index" id="index-list"></ol>
+          <p class="index__empty" id="empty" hidden>这个类型下暂时没有作品。</p>
+          <noscript>
+            <p class="index__empty">
+              列表由脚本渲染。请启用 JavaScript，或直接访问
+              <a href="https://github.com/X-LSH?tab=repositories">GitHub 仓库列表</a>。
+            </p>
+          </noscript>
+        </div>
 
-        <section class="feature" id="feature" hidden>
-          <div id="feature-slot"></div>
-        </section>
-
-        <div id="groups"></div>
-        <p class="grid__empty" id="empty" hidden>这个类型下暂时没有作品。</p>
-        <noscript>
-          <p class="grid__empty">
-            列表由脚本渲染。请启用 JavaScript，或直接访问
-            <a href="https://github.com/X-LSH?tab=repositories">GitHub 仓库列表</a>。
-          </p>
-        </noscript>
+        <!-- 检视器是视觉辅助：内容与左侧行完全重复，所以对读屏隐藏 -->
+        <aside class="inspector" aria-hidden="true">
+          <div class="inspector__frame" id="inspector-frame">
+            <div class="inspector__cover" id="inspector-cover">
+              <span class="inspector__glyph" id="inspector-glyph"></span>
+              <span class="inspector__num" id="inspector-num">—</span>
+            </div>
+            <div class="inspector__meta">
+              <p class="inspector__name" id="inspector-name">—</p>
+              <p class="inspector__code" id="inspector-code">—</p>
+              <p class="inspector__desc" id="inspector-desc">—</p>
+            </div>
+          </div>
+        </aside>
       </main>
 
       <footer class="colophon">

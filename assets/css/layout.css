@@ -1,4 +1,4 @@
-/* 版式层：报头立骨架 → 分组切章节 → 封面卡承载作品 */
+/* 版式层：报头 → 筛选 → 左目录 / 右检视器 */
 
 .shell {
   width: min(100% - 40px, var(--shell-max));
@@ -7,10 +7,9 @@
 
 /* ── 报头 ───────────────────────────────────────────── */
 .masthead {
-  padding-block: clamp(44px, 6.5vw, 84px) clamp(28px, 3.6vw, 48px);
+  padding-block: clamp(44px, 6vw, 80px) clamp(24px, 3vw, 36px);
 }
 
-/* 顶部细行：左品牌、右日期，中间一条会被拉伸的线 */
 .masthead__rule {
   display: flex;
   align-items: center;
@@ -29,13 +28,12 @@
   background: var(--line-strong);
 }
 
-/* 主构图：左边巨型标题，右边描边巨数 */
 .masthead__head {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
   gap: clamp(20px, 4vw, 56px);
-  margin-top: clamp(18px, 2.6vw, 30px);
+  margin-top: clamp(16px, 2.4vw, 28px);
 }
 
 .masthead__title {
@@ -45,26 +43,15 @@
   letter-spacing: -0.03em;
 }
 
-.masthead__lede {
-  margin-top: clamp(14px, 2vw, 22px);
-  max-width: 42ch;
-  /* 短文案断行时优先均分两行，否则会出现「第二行只剩三个字」 */
-  text-wrap: balance;
-  color: var(--text-mid);
-  font-size: var(--step-1);
-  line-height: 1.7;
-}
-
-/* 巨数：用描边而不是实心，避免和标题抢分量 */
 .masthead__figure {
   text-align: right;
-  line-height: 0.8;
+  line-height: 0.78;
 }
 
 .masthead__count {
   display: block;
   font-family: var(--font-mono);
-  font-size: clamp(5rem, 12vw, 9.5rem);
+  font-size: clamp(4.5rem, 10vw, 7.5rem);
   font-weight: 200;
   letter-spacing: -0.05em;
   color: var(--brass);
@@ -80,7 +67,7 @@
 
 .masthead__count-label {
   display: block;
-  margin-top: 14px;
+  margin-top: 10px;
   font-family: var(--font-mono);
   font-size: 0.6875rem;
   letter-spacing: 0.28em;
@@ -88,12 +75,21 @@
   color: var(--text-dim);
 }
 
-/* 统计：紧凑一排，不抢标题的戏 */
+.masthead__lede {
+  margin-top: clamp(12px, 1.8vw, 20px);
+  max-width: 26em;
+  /* 短文案断行时优先均分两行，否则会出现「第二行只剩三个字」 */
+  text-wrap: balance;
+  color: var(--text-mid);
+  font-size: var(--step-1);
+  line-height: 1.65;
+}
+
 .stats {
   display: flex;
   flex-wrap: wrap;
   gap: 10px 32px;
-  margin-top: clamp(20px, 2.6vw, 30px);
+  margin-top: clamp(18px, 2.4vw, 28px);
   padding-top: 14px;
   border-top: 1px solid var(--line);
 }
@@ -119,19 +115,34 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* ── 工作区：左目录，右检视器 ───────────────────────── */
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--inspector-w);
+  gap: clamp(32px, 4vw, 64px);
+  align-items: start;
+  padding-bottom: clamp(56px, 8vw, 96px);
+}
+
+/* 检视器随滚动吸附：目录读到哪，它就停在视线高度 */
+.inspector {
+  position: sticky;
+  top: 96px;
+}
+
 /* ── 筛选 ───────────────────────────────────────────── */
 .filters {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  padding-block: 4px 34px;
+  padding-block: 4px 24px;
 }
 
 .filters__btn {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 40px;
+  min-height: 42px;
   padding: 0 16px;
   background: transparent;
   border: 1px solid var(--line-strong);
@@ -150,9 +161,9 @@
 }
 
 .filters__btn[aria-pressed="true"] {
-  color: var(--text);
+  color: var(--ink-900);
   border-color: var(--brass);
-  background: var(--brass-soft);
+  background: var(--brass);
 }
 
 .filters__count {
@@ -163,77 +174,14 @@
 }
 
 .filters__btn[aria-pressed="true"] .filters__count {
-  color: var(--brass);
+  color: rgba(10, 11, 13, 0.7);
 }
 
-/* ── 特稿：最近更新的一件，横向铺满 ────────────────── */
-.feature {
-  margin-bottom: clamp(40px, 5.5vw, 64px);
-}
-
-.feature[hidden] {
-  display: none;
-}
-
-/* ── 分组：章节标题把作品切成若干段 ────────────────── */
-.stage {
-  padding-bottom: clamp(56px, 8vw, 96px);
-}
-
-/* 分组之间用 gap 而不是 margin：筛选时隐藏整组不会留下空档 */
-/* 所有作品共用一个网格，不再按分类切段 ——
-   章节从整行开始就必然在组内留下空格，取消章节才真正消除空白 */
-
-.group__head {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  margin-bottom: 20px;
-}
-
-/* 章节标：一枚铜色短竖线，四个组重复出现形成节奏 */
-.group__head::before {
-  content: "";
-  align-self: center;
-  width: 3px;
-  height: 17px;
-  border-radius: 2px;
-  background: var(--brass);
-}
-
-.group__name {
-  font-size: var(--step-2);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--text);
-}
-
-.group__en {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: var(--text-dim);
-}
-
-.group__line {
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(90deg, var(--line-strong), var(--line));
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: var(--gap);
-}
-
-.grid__empty {
-  padding: 64px 0;
+.index__empty {
+  padding: 56px 0;
   color: var(--text-dim);
   text-align: center;
-  border: 1px dashed var(--line-strong);
-  border-radius: var(--radius-md);
+  border-top: 1px solid var(--line);
 }
 
 /* ── 页脚 ───────────────────────────────────────────── */
@@ -257,7 +205,6 @@
 }
 
 .colophon a:hover {
-  color: var(--text);
   border-color: var(--brass);
 }
 
@@ -267,18 +214,32 @@
   letter-spacing: 0.04em;
 }
 
-/* ── 断点：先降列数，再把巨数缩成行内标记 ───────────── */
+/* ── 断点 ───────────────────────────────────────────── */
+
+/* 窄于 1080：检视器放不下，退回单栏，行内自带缩略图 */
+@media (max-width: 1080px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .inspector {
+    display: none;
+  }
+}
+
 @media (max-width: 900px) {
   .masthead__head {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: end;
-    gap: 16px;
+    gap: 20px;
   }
 
-  /* 巨数独立成行会把卡片全推下折叠线，缩到标题旁边当标记 */
+  /* 巨数独立成行会把目录全推下折叠线，缩到标题旁边当标记。
+     窄屏下描边只有 1px，在深色底上会糊掉，直接改实心。 */
   .masthead__count {
     font-size: clamp(2.25rem, 8vw, 3.25rem);
-    -webkit-text-stroke-width: 1px;
+    color: var(--brass);
+    -webkit-text-stroke: 0;
   }
 
   .masthead__count-label {
@@ -291,10 +252,6 @@
 @media (max-width: 560px) {
   .shell {
     width: calc(100% - 32px);
-  }
-
-  .grid {
-    grid-template-columns: 1fr;
   }
 
   .masthead__lede {

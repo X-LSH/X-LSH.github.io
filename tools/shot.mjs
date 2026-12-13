@@ -81,10 +81,23 @@ if (process.argv.includes("--fold")) {
   shots.push({ name: "desktop-detail", width: 1440, height: 760, full: false, clip: 560 });
 }
 
+// --hover=N：把指针移到第 N 行再截，用来验证检视器切换与行高亮
+const hoverArg = process.argv.find((a) => a.startsWith("--hover="));
+const hoverIndex = hoverArg ? Number(hoverArg.split("=")[1]) : 0;
+
 for (const s of shots) {
   await cdp.setViewport(s.width, s.height);
   await cdp.navigate(`http://127.0.0.1:${PORT}/index.html`);
   await sleep(700);
+  if (hoverIndex > 0 && s.width >= 1080) {
+    await cdp.eval(
+      `document.querySelectorAll('.row')[${hoverIndex - 1}].scrollIntoView({block:'center'})`
+    );
+    await sleep(150);
+    // .row 是 li 里唯一的 a，nth-of-type 在这里数不到第 N 个，必须从 li 数
+    await cdp.mouseMoveTo(`.index > li:nth-child(${hoverIndex}) .row`);
+    await sleep(900);
+  }
   // clip 是文档坐标，必须同时打开 captureBeyondViewport，否则视口外的部分截成空白
   const opts = { format: "png", captureBeyondViewport: s.full || Boolean(s.clip) };
   if (s.clip) opts.clip = { x: 0, y: s.clip, width: s.width, height: s.height, scale: 1 };

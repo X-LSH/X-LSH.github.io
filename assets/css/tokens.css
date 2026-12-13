@@ -1,14 +1,15 @@
-/* 设计令牌 —— 展览图录
-   三级节奏：巨型标题立骨架，分组标题切章节，封面卡承载作品。
-   颜色只做分层与强调，不承担结构 —— 结构交给字号和留白。 */
+/* 设计令牌 —— 目录式索引
+   配色延续前几版（黑底 / 暖白 / 低饱和铜），变的只是形态：
+   从「卡片墙」换成「目录行 + 检视器」。
+   结构交给字号、基线和留白，颜色只在悬停与检视器里出现。 */
 
 :root {
   color-scheme: dark;
 
   /* 底与面 */
   --ink-900: #0a0b0d;
-  --ink-850: #15181e;
-  --ink-800: #1d212a;
+  --ink-850: #121418;
+  --ink-800: #191c22;
   --ink-750: #22262e;
 
   /* 文字：暖白 */
@@ -31,26 +32,23 @@
   --font-mono: "SFMono-Regular", "JetBrains Mono", Consolas, "Liberation Mono",
     monospace;
 
-  /* 尺度：hero 是这一版的主角，必须真的够大 */
+  /* 尺度 */
   --step--1: 0.8125rem;
   --step-0: 0.9375rem;
   --step-1: 1.0625rem;
   --step-2: 1.375rem;
   --step-3: 1.75rem;
-  --step-hero: clamp(2.75rem, 8.5vw, 6rem);
+  --step-hero: clamp(2.75rem, 7vw, 5.25rem);
 
   --radius-sm: 8px;
   --radius-md: 14px;
-  --radius-lg: 22px;
+  --radius-lg: 20px;
 
-  --shell-max: 1200px;
-  --gap: 20px;
-
-  /* 封面高度跟着卡片宽度走，避免窄屏封面过高 */
-  --cover-h: clamp(116px, 12.4vw, 144px);
+  --shell-max: 1280px;
+  --inspector-w: 380px;
 
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
-  --dur: 240ms;
+  --dur: 220ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
