@@ -217,6 +217,129 @@
   }
 }
 
+/* ── 特稿卡：最近更新的一件，横向铺开 ───────────────
+   全是等大格子时，眼睛找不到入口，也没有任何东西值得停留。
+   一张横跨整行的大卡改变了整页的体量感。 */
+.grid--feature {
+  grid-template-columns: 1fr;
+}
+
+.grid--feature > li {
+  min-width: 0;
+}
+
+.card--feature {
+  grid-template-columns: minmax(0, 42%) minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+}
+
+.card--feature .card__cover {
+  grid-column: 1;
+  grid-row: 1 / -1;
+  height: 100%;
+  min-height: 320px;
+}
+
+.card--feature .card__glyph {
+  left: 40px;
+}
+
+.card--feature .card__glyph svg {
+  width: 112px;
+  height: 112px;
+  stroke-width: 0.95;
+}
+
+.card--feature .card__num {
+  right: 6px;
+  bottom: -28px;
+  font-size: 172px;
+  opacity: 0.12;
+}
+
+.card--feature .card__body {
+  grid-column: 2;
+  align-self: center;
+  padding: 36px 44px 0;
+}
+
+.card--feature .card__name {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  letter-spacing: -0.03em;
+  line-height: 1.14;
+}
+
+.card--feature .card__code {
+  margin-top: 9px;
+}
+
+.card--feature .card__desc {
+  margin-top: 15px;
+  max-width: 48ch;
+  font-size: var(--step-0);
+  line-height: 1.68;
+}
+
+.card--feature .card__foot {
+  grid-column: 2;
+  margin: 24px 44px 0;
+  padding-bottom: 34px;
+}
+
+/* 窄屏特稿退回纵向，和普通卡一样的读法 */
+@media (max-width: 760px) {
+  .card--feature {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+  }
+
+  .card--feature .card__cover {
+    grid-column: 1;
+    grid-row: 1;
+    height: var(--cover-h);
+    min-height: 0;
+  }
+
+  .card--feature .card__glyph {
+    left: 20px;
+  }
+
+  .card--feature .card__glyph svg {
+    width: 50px;
+    height: 50px;
+    stroke-width: 1.15;
+  }
+
+  .card--feature .card__num {
+    right: -2px;
+    bottom: -10px;
+    font-size: 72px;
+    opacity: 0.1;
+  }
+
+  .card--feature .card__body {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
+    padding: 16px 18px 0;
+  }
+
+  .card--feature .card__name {
+    font-size: 1.25rem;
+  }
+
+  .card--feature .card__desc {
+    font-size: var(--step--1);
+  }
+
+  .card--feature .card__foot {
+    grid-column: 1;
+    grid-row: 3;
+    margin: 16px 18px 0;
+    padding-bottom: 15px;
+  }
+}
+
 /* ── 窄屏 ───────────────────────────────────────────── */
 @media (max-width: 560px) {
   .card__body {

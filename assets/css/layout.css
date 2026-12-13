@@ -48,6 +48,8 @@
 .masthead__lede {
   margin-top: clamp(14px, 2vw, 22px);
   max-width: 42ch;
+  /* 短文案断行时优先均分两行，否则会出现「第二行只剩三个字」 */
+  text-wrap: balance;
   color: var(--text-mid);
   font-size: var(--step-1);
   line-height: 1.7;
@@ -164,7 +166,16 @@
   color: var(--brass);
 }
 
-/* ── 分组：章节标题把 12 件作品切成 4 段 ────────────── */
+/* ── 特稿：最近更新的一件，横向铺满 ────────────────── */
+.feature {
+  margin-bottom: clamp(40px, 5.5vw, 64px);
+}
+
+.feature[hidden] {
+  display: none;
+}
+
+/* ── 分组：章节标题把作品切成若干段 ────────────────── */
 .stage {
   padding-bottom: clamp(56px, 8vw, 96px);
 }
