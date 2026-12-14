@@ -81,7 +81,9 @@
        窄屏则变成一行 flex —— 比靠 margin-left 错位稳，分类名变长也不会重叠 */
     var meta = el("span", "row__meta");
     meta.appendChild(el("span", "row__cat", catName(site.category)));
-    meta.appendChild(el("span", "row__date", fmtDate(site.updatedAt)));
+    var date = el("time", "row__date", fmtDate(site.updatedAt));
+    if (site.updatedAt) date.dateTime = site.updatedAt;
+    meta.appendChild(date);
 
     link.appendChild(num);
     link.appendChild(main);
