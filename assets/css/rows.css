@@ -1,7 +1,4 @@
-/* 目录行 + 检视器
-   页面不再是卡片墙，而是一份目录：12 行，每行一件作品。
-   视觉力量来自三处 —— 序号连成的垂直脊线、严格的基线网格、
-   以及悬停时右侧检视器的内容切换。 */
+/* 目录行与右侧作品检视器 */
 
 .index {
   margin: 0;
@@ -15,11 +12,14 @@
 
 .row {
   position: relative;
+  --accent-ink: var(--accent);
+  --accent-ink: color-mix(in srgb, var(--accent) 72%, var(--ink));
   display: grid;
-  grid-template-columns: 46px minmax(0, 1fr) auto 76px 108px 22px;
+  grid-template-columns: 42px minmax(0, 1fr) 82px 106px 20px;
   align-items: start;
-  gap: 24px;
-  padding: 20px 16px 20px 20px;
+  gap: 18px;
+  width: 100%;
+  padding: 20px 12px;
   border-top: 1px solid var(--line);
   transition: background-color var(--dur) var(--ease);
 }
@@ -28,71 +28,67 @@
   border-bottom: 1px solid var(--line);
 }
 
-/* 悬停时从左缘立起的一根主题色竖线 */
 .row::before {
   content: "";
   position: absolute;
   inset: 0 auto 0 0;
-  width: 2px;
-  background: var(--accent, var(--brass));
+  width: 3px;
+  background: var(--accent);
   transform: scaleY(0);
   transform-origin: center;
   transition: transform var(--dur) var(--ease);
 }
 
-/* ── 序号 ─────────────────────────────────────────────
-   12 个序号竖着连成一条脊线，是目录感的主要来源，所以不能淡到看不见。
-   padding-top 是把它的基线对到标题第一行基线上（15px 字 vs 22px 字）。 */
 .row__num {
-  font-family: var(--font-mono);
-  font-size: 0.9375rem;
   padding-top: 6px;
-  color: var(--text-mid);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
   font-variant-numeric: tabular-nums;
   transition: color var(--dur) var(--ease);
 }
 
-/* ── 主体：名称 / 英文 / 描述 ────────────────────────── */
 .row__main {
   display: grid;
-  gap: 3px;
+  gap: 2px;
   min-width: 0;
 }
 
 .row__name {
+  color: var(--ink);
+  font-family: var(--font-serif);
   font-size: var(--step-2);
   font-weight: 600;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.025em;
   line-height: 1.3;
   transition: color var(--dur) var(--ease);
 }
 
 .row__code {
+  color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.18em;
+  font-size: 0.65625rem;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--text-dim);
 }
 
 .row__desc {
-  margin-top: 4px;
-  color: var(--text-mid);
+  margin-top: 5px;
+  color: var(--ink-soft);
   font-size: var(--step-0);
   line-height: 1.6;
   text-wrap: pretty;
 }
 
-/* ── 行内缩略图：只在检视器放不下时出现 ─────────────── */
 .row__thumb {
   display: none;
   width: 44px;
   height: 44px;
   place-items: center;
+  background: var(--paper-light);
   border: 1px solid var(--line-strong);
-  border-radius: 10px;
-  background: var(--ink-850);
-  color: var(--accent, var(--brass));
+  border-radius: var(--radius-md);
+  color: var(--accent-ink);
 }
 
 .row__thumb svg {
@@ -101,53 +97,53 @@
   stroke-width: 2;
 }
 
-/* ── 分类 / 日期 / 箭头 ─────────────────────────────── */
-
-/* 宽屏：让两个子元素直接参与行网格，各占一列 */
 .row__meta {
   display: contents;
 }
+
 .row__cat {
   display: inline-flex;
   align-items: center;
   gap: 7px;
   padding-top: 9px;
+  color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.06em;
-  color: var(--text-dim);
+  font-size: 0.65625rem;
+  letter-spacing: 0.04em;
 }
 
 .row__cat::before {
   content: "";
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
+  flex: 0 0 6px;
   border-radius: 50%;
-  background: var(--accent, var(--brass));
+  background: var(--accent-ink);
 }
 
 .row__date {
+  display: inline-block;
   padding-top: 8px;
+  color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: var(--text-dim);
+  font-size: 0.6875rem;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-/* 箭头纯 CSS 画，不依赖字体里的符号 */
 .row__arrow {
   position: relative;
   width: 18px;
   height: 10px;
   margin-top: 9px;
-  color: var(--text-dim);
+  color: var(--muted);
   transition: transform var(--dur) var(--ease), color var(--dur) var(--ease);
 }
 
 .row__arrow::before {
   content: "";
   position: absolute;
-  inset: 50% 0 auto 0;
+  inset: 50% 0 auto;
   height: 1.5px;
   background: currentColor;
   transform: translateY(-50%);
@@ -156,8 +152,8 @@
 .row__arrow::after {
   content: "";
   position: absolute;
-  right: 0;
   top: 50%;
+  right: 0;
   width: 7px;
   height: 7px;
   border-top: 1.5px solid currentColor;
@@ -165,13 +161,13 @@
   transform: translateY(-50%) rotate(45deg);
 }
 
-/* ── 交互 ───────────────────────────────────────────── */
 @media (hover: hover) {
   .row:hover {
+    background: rgba(37, 39, 34, 0.035);
     background: linear-gradient(
       90deg,
-      color-mix(in srgb, var(--accent, var(--brass)) 9%, transparent),
-      transparent 68%
+      color-mix(in srgb, var(--accent) 10%, transparent),
+      transparent 76%
     );
   }
 
@@ -181,21 +177,21 @@
 
   .row:hover .row__name,
   .row:hover .row__num {
-    color: var(--accent, var(--brass));
+    color: var(--accent-ink);
   }
 
   .row:hover .row__arrow {
-    transform: translateX(5px);
-    color: var(--accent, var(--brass));
+    transform: translateX(4px);
+    color: var(--accent-ink);
   }
 }
 
-/* 键盘聚焦与悬停同等反馈，否则键盘用户不知道停在哪一行 */
 .row:focus-visible {
+  background: rgba(37, 39, 34, 0.035);
   background: linear-gradient(
     90deg,
-    color-mix(in srgb, var(--accent, var(--brass)) 9%, transparent),
-    transparent 68%
+    color-mix(in srgb, var(--accent) 10%, transparent),
+    transparent 76%
   );
 }
 
@@ -205,119 +201,142 @@
 
 .row:focus-visible .row__name,
 .row:focus-visible .row__num {
-  color: var(--accent, var(--brass));
+    color: var(--accent-ink);
 }
 
 .row:focus-visible .row__arrow {
-  transform: translateX(5px);
-  color: var(--accent, var(--brass));
+  transform: translateX(4px);
+  color: var(--accent-ink);
 }
 
-/* ── 检视器 ─────────────────────────────────────────── */
+.row.is-current {
+  background: rgba(37, 39, 34, 0.035);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--accent) 10%, transparent),
+    transparent 76%
+  );
+}
+
+.row.is-current::before {
+  transform: scaleY(1);
+}
+
+.row.is-current .row__name,
+.row.is-current .row__num {
+  color: var(--accent-ink);
+}
+
+.row.is-current .row__arrow {
+  transform: translateX(4px);
+  color: var(--accent-ink);
+}
+
 .inspector__frame {
+  overflow: hidden;
+  background: var(--paper-light);
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-lg);
-  background: var(--ink-850);
-  overflow: hidden;
+  box-shadow: 8px 10px 0 rgba(37, 39, 34, 0.055);
 }
 
 .inspector__cover {
   position: relative;
-  height: 292px;
+  --accent-ink: var(--accent);
+  --accent-ink: color-mix(in srgb, var(--accent) 72%, var(--ink));
+  height: 270px;
   overflow: hidden;
   background:
-    repeating-linear-gradient(
-      -45deg,
-      rgba(255, 255, 255, 0.028) 0 1px,
-      transparent 1px 9px
-    ),
-    linear-gradient(180deg, transparent 36%, rgba(0, 0, 0, 0.36)),
-    var(--ink-800);
+    linear-gradient(rgba(37, 39, 34, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(37, 39, 34, 0.045) 1px, transparent 1px),
+    radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 68%),
+    var(--paper-shadow);
+  background-size: 24px 24px, 24px 24px, auto, auto;
 }
 
-/* 渐晕单做一层：直接写进 background 的渐变无法过渡 */
-.inspector__cover::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    120% 115% at 100% 0%,
-    color-mix(in srgb, var(--accent, var(--brass)) 28%, transparent),
-    transparent 60%
-  );
-}
-
-/* 颗粒：暗色大色块最怕塑料感 */
 .inspector__cover::after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: 0.16;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  background: linear-gradient(180deg, transparent 48%, rgba(37, 39, 34, 0.11));
+}
+
+.inspector__kicker {
+  position: absolute;
+  top: 18px;
+  left: 20px;
+  z-index: 1;
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  letter-spacing: 0.14em;
 }
 
 .inspector__glyph {
   position: absolute;
-  left: 30px;
   top: 50%;
-  transform: translateY(-50%);
+  left: 24px;
+  z-index: 1;
   display: grid;
   place-items: center;
-  color: var(--accent, var(--brass));
+  color: var(--accent-ink);
+  transform: translateY(-50%);
 }
 
 .inspector__glyph svg {
-  width: 144px;
-  height: 144px;
-  stroke-width: 0.85;
+  width: 136px;
+  height: 136px;
+  stroke-width: 0.9;
 }
 
 .inspector__num {
   position: absolute;
   right: 4px;
-  bottom: -24px;
-  font-family: var(--font-mono);
-  font-size: 196px;
-  font-weight: 700;
+  bottom: -30px;
+  color: var(--accent);
+  font-family: var(--font-serif);
+  font-size: 188px;
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: -0.1em;
   line-height: 1;
-  letter-spacing: -0.07em;
-  color: var(--accent, var(--brass));
-  opacity: 0.13;
+  opacity: 0.17;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
   user-select: none;
 }
 
 .inspector__meta {
-  padding: 20px 22px 22px;
+  position: relative;
+  padding: 18px 20px 22px;
   border-top: 1px solid var(--line);
 }
 
 .inspector__name {
+  color: var(--ink);
+  font-family: var(--font-serif);
   font-size: var(--step-2);
   font-weight: 600;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.025em;
 }
 
 .inspector__code {
-  margin-top: 4px;
+  margin-top: 3px;
+  color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.18em;
+  font-size: 0.65625rem;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--text-dim);
 }
 
 .inspector__desc {
   margin-top: 12px;
-  color: var(--text-mid);
+  color: var(--ink-soft);
   font-size: var(--step--1);
-  line-height: 1.68;
+  line-height: 1.7;
 }
 
-/* 内容切换时的一次淡入，避免硬切 */
 .inspector__frame.is-swapping .inspector__cover,
 .inspector__frame.is-swapping .inspector__meta {
   animation: inspector-in 260ms var(--ease) both;
@@ -325,10 +344,12 @@
 
 @keyframes inspector-in {
   from {
-    opacity: 0.25;
+    opacity: 0.35;
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
+    transform: translateY(0);
   }
 }
 
@@ -339,10 +360,11 @@
   }
 }
 
-/* ── 断点 ───────────────────────────────────────────── */
-
-/* 检视器放不下时：每行自带缩略图，并把分类和日期压成一行 */
 @media (max-width: 1080px) {
+  .row {
+    grid-template-columns: 42px minmax(0, 1fr) 44px 82px 106px 20px;
+  }
+
   .row__thumb {
     display: grid;
   }
@@ -350,17 +372,16 @@
 
 @media (max-width: 760px) {
   .row {
-    grid-template-columns: 34px minmax(0, 1fr) 44px;
+    grid-template-columns: 32px minmax(0, 1fr) 44px;
     grid-template-areas:
       "num main thumb"
       "num meta meta";
-    gap: 8px 16px;
-    padding: 18px 4px;
+    gap: 8px 14px;
+    padding: 17px 4px;
   }
 
   .row__num {
     grid-area: num;
-    align-self: start;
     padding-top: 5px;
   }
 
@@ -373,11 +394,10 @@
   }
 
   .row__meta {
-    grid-area: meta;
     display: flex;
+    grid-area: meta;
     align-items: center;
     gap: 16px;
-    align-self: center;
   }
 
   .row__cat,
@@ -391,5 +411,21 @@
 
   .row__name {
     font-size: 1.1875rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .row {
+    grid-template-columns: 26px minmax(0, 1fr) 40px;
+    gap: 8px 10px;
+  }
+
+  .row__thumb {
+    width: 40px;
+    height: 40px;
+  }
+
+  .row__meta {
+    gap: 12px;
   }
 }

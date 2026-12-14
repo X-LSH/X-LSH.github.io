@@ -1,51 +1,41 @@
-/* 设计令牌 —— 目录式索引
-   配色延续前几版（黑底 / 暖白 / 低饱和铜），变的只是形态：
-   从「卡片墙」换成「目录行 + 检视器」。
-   结构交给字号、基线和留白，颜色只在悬停与检视器里出现。 */
+/* Visual system: a warm paper catalog with ink and vermilion accents. */
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  /* 底与面 */
-  --ink-900: #0a0b0d;
-  --ink-850: #121418;
-  --ink-800: #191c22;
-  --ink-750: #22262e;
+  --paper: #f3efe6;
+  --paper-light: #fbf8f1;
+  --paper-shadow: #e8dfd1;
+  --ink: #252722;
+  --ink-soft: #55574f;
+  --muted: #77766e;
+  --line: rgba(37, 39, 34, 0.12);
+  --line-strong: rgba(37, 39, 34, 0.24);
+  --line-field: rgba(37, 39, 34, 0.52);
 
-  /* 文字：暖白 */
-  --text: #ece9e4;
-  --text-mid: #a09c96;
-  --text-dim: #85817b;
+  --accent: #cf5237;
+  --accent-soft: rgba(207, 82, 55, 0.12);
 
-  /* 线：装饰 / 控件边界分开 */
-  --line: rgba(255, 255, 255, 0.09);
-  --line-strong: rgba(255, 255, 255, 0.15);
-  --line-field: rgba(255, 255, 255, 0.32);
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-serif: "Iowan Old Style", "Baskerville", "Georgia", "Songti SC",
+    "SimSun", serif;
+  --font-mono: "SFMono-Regular", "Cascadia Code", Consolas,
+    "Liberation Mono", monospace;
 
-  /* 强调：低饱和铜 */
-  --brass: #cda173;
-  --brass-soft: rgba(205, 161, 115, 0.15);
-
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
-    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC",
-    sans-serif;
-  --font-mono: "SFMono-Regular", "JetBrains Mono", Consolas, "Liberation Mono",
-    monospace;
-
-  /* 尺度 */
   --step--1: 0.8125rem;
   --step-0: 0.9375rem;
   --step-1: 1.0625rem;
   --step-2: 1.375rem;
   --step-3: 1.75rem;
-  --step-hero: clamp(2.75rem, 7vw, 5.25rem);
+  --step-hero: clamp(3.5rem, 8vw, 7.5rem);
 
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
+  --radius-sm: 3px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
 
   --shell-max: 1280px;
-  --inspector-w: 380px;
+  --inspector-w: 356px;
 
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
   --dur: 220ms;
@@ -62,9 +52,9 @@
     --line: CanvasText;
     --line-strong: CanvasText;
     --line-field: CanvasText;
-    --text: CanvasText;
-    --text-mid: CanvasText;
-    --text-dim: CanvasText;
-    --brass: Highlight;
+    --ink: CanvasText;
+    --ink-soft: CanvasText;
+    --muted: CanvasText;
+    --accent: LinkText;
   }
 }

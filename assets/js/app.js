@@ -23,6 +23,7 @@
   );
   var rows = [];
   var current = null;
+  var currentLink = null;
 
   var inspector = {
     frame: document.getElementById("inspector-frame"),
@@ -101,6 +102,7 @@
 
     var item = el("li");
     item.dataset.category = site.category;
+    item._link = link;
     item.appendChild(link);
     return item;
   }
@@ -108,6 +110,10 @@
   function show(site, index) {
     if (current === site) return;
     current = site;
+
+    if (currentLink) currentLink.classList.remove("is-current");
+    currentLink = rows[index] ? rows[index]._link : null;
+    if (currentLink) currentLink.classList.add("is-current");
 
     inspector.cover.style.setProperty("--accent", site.accent);
     inspector.glyph.innerHTML = window.GLYPHS.render(site.glyph);

@@ -1,4 +1,4 @@
-/* 基础层：重置、排版基线、可访问性基元 */
+/* Base layer: warm paper, clear ink, and visible keyboard navigation. */
 
 *,
 *::before,
@@ -8,16 +8,17 @@
 
 html {
   -webkit-text-size-adjust: 100%;
-  background: var(--ink-900);
+  background: var(--paper);
+  scrollbar-color: var(--paper-shadow) var(--paper);
 }
 
 body {
   margin: 0;
   min-height: 100vh;
   background:
-    radial-gradient(120% 60% at 50% -10%, rgba(205, 161, 115, 0.06), transparent 60%),
-    var(--ink-900);
-  color: var(--text);
+    radial-gradient(ellipse at 48% -18%, rgba(255, 255, 255, 0.86), transparent 58%),
+    var(--paper);
+  color: var(--ink);
   font-family: var(--font-sans);
   font-size: var(--step-0);
   line-height: 1.65;
@@ -26,20 +27,13 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* 门楣：页面顶端一条铜色细线，从实到虚。
-   整页没有实体元素，这一笔给页面一个「装裱」的边界。 */
 body::before {
   content: "";
   position: fixed;
-  inset: 0 0 auto 0;
-  height: 2px;
+  inset: 0 0 auto;
   z-index: 5;
-  background: linear-gradient(
-    90deg,
-    var(--brass) 0%,
-    rgba(205, 161, 115, 0.35) 38%,
-    transparent 72%
-  );
+  height: 4px;
+  background: linear-gradient(90deg, var(--accent) 0 19%, #dd9a58 19% 27%, transparent 27%);
 }
 
 h1,
@@ -69,25 +63,24 @@ svg {
   max-width: 100%;
 }
 
-/* 焦点环：全站统一，3:1 以上，永不 outline:none */
 :where(a, button, [tabindex]):focus-visible {
-  outline: 2px solid var(--brass);
-  outline-offset: 3px;
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
   border-radius: var(--radius-sm);
 }
 
-/* 跳到主内容：键盘用户第一个 Tab 就能跳过装饰区 */
 .skip {
   position: absolute;
   left: 50%;
   top: 0;
+  z-index: 10;
   transform: translate(-50%, -140%);
   padding: 10px 18px;
-  background: var(--ink-750);
-  border: 1px solid var(--line-field);
+  background: var(--ink);
+  color: var(--paper-light);
+  border: 1px solid var(--ink);
   border-radius: var(--radius-sm);
   font-size: var(--step--1);
-  z-index: 10;
   transition: transform var(--dur) var(--ease);
 }
 
@@ -95,7 +88,6 @@ svg {
   transform: translate(-50%, 12px);
 }
 
-/* 仅供读屏的文本 */
 .sr-only {
   position: absolute;
   width: 1px;
@@ -109,13 +101,8 @@ svg {
 }
 
 ::selection {
-  background: var(--brass-soft);
-  color: var(--text);
-}
-
-/* 滚动条：与整体材质一致，避免系统默认的亮条破坏暗色 */
-html {
-  scrollbar-color: var(--ink-750) var(--ink-900);
+  background: var(--accent-soft);
+  color: var(--ink);
 }
 
 *::-webkit-scrollbar {
@@ -124,7 +111,7 @@ html {
 }
 
 *::-webkit-scrollbar-thumb {
-  background: var(--ink-750);
+  background: var(--paper-shadow);
+  border: 2px solid var(--paper);
   border-radius: 10px;
-  border: 2px solid var(--ink-900);
 }
